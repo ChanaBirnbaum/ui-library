@@ -34,6 +34,7 @@
   "dependencies": {
     "@date-io/moment": "^3.2.0",
     "@emotion/cache": "^11.14.0",
+    "@ips/design-tokens": "file:vendor/ips-design-tokens-1.0.0.tgz",
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.14.3",
     "html2canvas": "^1.4.1",

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Typography, InputBase, Collapse, Chip } from '@mui/material'
 
-export type NavItem = { id: string; label: string; group: string }
+/** title: shown instead of Ips<label> for pages that are not components */
+export type NavItem = { id: string; label: string; group: string; title?: string }
 
 const SearchIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -84,7 +85,7 @@ export function DemoSidebar({ items, activeId, onSelect }: Props) {
   const q = query.trim().toLowerCase()
 
   const groups = useMemo(() => {
-    const visible = q ? items.filter(i => i.label.toLowerCase().includes(q) || i.id.includes(q)) : items
+    const visible = q ? items.filter(i => i.label.toLowerCase().includes(q) || i.id.includes(q) || (i.title ?? '').includes(q)) : items
     const byGroup = new Map<string, NavItem[]>()
     for (const item of visible) {
       const bucket = byGroup.get(item.group)
@@ -279,7 +280,7 @@ export function DemoSidebar({ items, activeId, onSelect }: Props) {
                       >
                         <ComponentGlyph active={active} />
                         <Box component="span" sx={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          Ips{item.label}
+                          {item.title ?? `Ips${item.label}`}
                         </Box>
                       </Box>
                     )

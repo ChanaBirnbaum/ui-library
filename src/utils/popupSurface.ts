@@ -1,4 +1,5 @@
 import type { SxProps, Theme } from '@mui/material/styles';
+import { tokensOf } from '../theme/tokens';
 
 /**
  * The dropdown surface shared by IpsAutocomplete's listbox popper and
@@ -33,8 +34,8 @@ export const popupSurfaceSx =
     // to the field: without it a page that skips CssBaseline hangs the border
     // 2px past the field it is supposed to line up with.
     boxSizing: 'border-box' as const,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+    border: `${tokensOf(theme).field['border-width']} solid ${tokensOf(theme).field.color.border}`,
+    boxShadow: tokensOf(theme).menu.shadow,
     ...(width ? { width } : null),
     ...(joinsAtTop
       ? {

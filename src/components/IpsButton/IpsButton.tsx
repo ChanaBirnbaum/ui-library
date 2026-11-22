@@ -72,13 +72,15 @@ export const IpsButton = forwardRef<HTMLButtonElement, IpsButtonProps>((props, r
     startIcon = <CircularProgress size={16} color="inherit" />;
   }
 
-  const rootClass = ['ips-button', className].filter(Boolean).join(' ');
+  // No text: a square icon button (Figma "Icon" column) — sized by the theme's button tokens.
+  const iconOnly = children === undefined || children === null || children === '' || children === false;
+  const rootClass = ['ips-button', iconOnly && 'ips-button--icon-only', className].filter(Boolean).join(' ');
 
   const resolvedStartIcon = isRtl ? undefined : startIcon;
   const resolvedEndIcon   = isRtl ? startIcon : (muiProps.endIcon as any);
 
+  // Font weight and sizes come from the theme (button.* design tokens), so nothing is pinned here.
   const baseSx = {
-    fontWeight: 400,
     ...(buttonType === 'link' ? {
       textDecoration: 'none',
       '&:hover, &:active': {

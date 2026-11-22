@@ -207,7 +207,9 @@ const lightTheme = ipsTheme               // = createIpsTheme('light'), מוכן
 const darkTheme  = createIpsTheme('dark')
 ```
 
-`createIpsTheme(mode)` בונה `Theme` של MUI מתוך design tokens (פלטה, spacing, radius, טיפוגרפיה, צבעי גרפים) שמיוצרים מ-Figma, ומחיל style overrides ייעודיים לקומפוננטות IPS (inputs, buttons, switches, chips, menus וכו'). אפשר לשרשר עליו עוד הגדרות (כמו `direction: 'rtl'`) באמצעות `createTheme(ipsTheme, { ... })`.
+`createIpsTheme(mode)` בונה `Theme` של MUI מתוך החבילה `@ips/design-tokens`: פלטה, טיפוגרפיה, spacing, radius, צבעי גרפים, והמראה של כל פקד (כפתורים, שדות, checkbox, radio, toggle, tabs, stepper, טבלה, רשימות). כל הטוקנים של ה-mode זמינים גם ב-`theme.custom.tokens`. אפשר לשרשר עליו עוד הגדרות (כמו `direction: 'rtl'`) באמצעות `createTheme(ipsTheme, { ... })`.
+
+איך משנים את המראה של פקד, ומה השתנה מול ה-theme הקודם: **[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)**.
 
 פלטות גרפים זמינות תחת `theme.custom.charts.mono` / `theme.custom.charts.categorical`; טוקני spacing/radius זמינים תחת `theme.custom.spacing` / `theme.custom.radius`.
 

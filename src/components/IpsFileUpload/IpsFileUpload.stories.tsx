@@ -1,15 +1,14 @@
+import type { Theme } from '@mui/material/styles'
 import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
-import { ThemeProvider, createTheme } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import Box from '@mui/material/Box'
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
 import { IpsFileUpload } from './IpsFileUpload'
 
-const theme = createTheme({
-  direction: 'rtl',
-  palette: { primary: { main: '#1565C0', light: '#42A5F5', dark: '#0D47A1' } },
-})
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const theme = (outer: Theme) => outer
 
 const withTheme = (Story: React.ComponentType) => (
   <ThemeProvider theme={theme}>

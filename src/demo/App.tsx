@@ -56,6 +56,7 @@ import type { IpsDialogCloseReason } from '../components/IpsDialog/IpsDialog.typ
 import { IpsDrawer } from '../components/IpsDrawer/IpsDrawer'
 import type { IpsDrawerCloseReason } from '../components/IpsDrawer/IpsDrawer.types'
 import { IpsCarousel } from '../components/IpsCarousel/IpsCarousel'
+import { ColorsPage, TypographyPage, SpacingPage, ComponentTokensPage } from './DesignSystemPages'
 import type { Moment } from 'moment'
 import moment from 'moment'
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -2181,9 +2182,15 @@ function IpsCarouselPanel() {
 // ─── Component registry ─────────────────────────────────────────────────────
 // `group` drives the sidebar tree; the slug derived from `label` is the route.
 
-type DemoEntry = { label: string; group: string; component: React.ReactNode }
+/** title: page heading when it is not a component (default: Ips<label>) */
+type DemoEntry = { label: string; group: string; component: React.ReactNode; title?: string }
 
 const COMPONENTS: DemoEntry[] = [
+  { label: 'Colors', title: 'צבעים', group: 'מערכת עיצוב', component: <ColorsPage /> },
+  { label: 'Typography', title: 'טיפוגרפיה', group: 'מערכת עיצוב', component: <TypographyPage /> },
+  { label: 'Spacing', title: 'רווחים, פינות וצללים', group: 'מערכת עיצוב', component: <SpacingPage /> },
+  { label: 'ComponentTokens', title: 'טוקני פקדים', group: 'מערכת עיצוב', component: <ComponentTokensPage /> },
+
   { label: 'Button', group: 'קלט ופעולות', component: <ButtonPanel /> },
   { label: 'IconButton', group: 'קלט ופעולות', component: <IconButtonPanel /> },
   { label: 'TextField', group: 'קלט ופעולות', component: <TextFieldPanel /> },
@@ -2220,6 +2227,7 @@ const NAV_ITEMS: NavItem[] = COMPONENTS.map(c => ({
   id: slugify(c.label),
   label: c.label,
   group: c.group,
+  title: c.title,
 }))
 
 const ROUTE_IDS = NAV_ITEMS.map(i => i.id)
@@ -2238,9 +2246,9 @@ export default function App() {
 
   // A new component starts at the top of the pane, and names itself in the tab title.
   useEffect(() => {
-    document.title = `Ips${current.label} — IPS UI Library`
+    document.title = `${current.title ?? `Ips${current.label}`} — IPS UI Library`
     contentRef.current?.scrollTo({ top: 0 })
-  }, [current.label])
+  }, [current.label, current.title])
 
   const select = (id: string) => {
     navigate(id)
@@ -2296,7 +2304,7 @@ export default function App() {
                     {current.group}
                   </Typography>
                   <Typography sx={{ fontSize: 15, fontWeight: 700, color: '#0f172a', lineHeight: 1.3 }}>
-                    Ips{current.label}
+                    {current.title ?? `Ips${current.label}`}
                   </Typography>
                 </Box>
 
@@ -2328,7 +2336,7 @@ export default function App() {
                 <Box sx={{ maxWidth: 900, mx: 'auto' }}>
                   <Paper elevation={0} sx={{ p: { xs: 2, md: 4 }, borderRadius: 2, border: '1px solid #e3e8ef' }}>
                     <Typography variant="h5" fontWeight={700} color="primary.dark" gutterBottom>
-                      Ips{current.label}
+                      {current.title ?? `Ips${current.label}`}
                     </Typography>
                     <Divider sx={{ mb: 3 }} />
                     {current.component}

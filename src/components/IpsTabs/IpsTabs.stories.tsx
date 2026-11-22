@@ -1,13 +1,15 @@
+import type { Theme } from '@mui/material/styles'
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
-import { ThemeProvider, createTheme } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import SvgIcon from '@mui/material/SvgIcon'
 import { IpsTabs } from './IpsTabs'
 import type { IpsTabItem } from './IpsTabs.types'
 
-const theme = createTheme()
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const theme = (outer: Theme) => outer
 
 const meta: Meta<typeof IpsTabs> = {
   title: 'Components/IpsTabs',

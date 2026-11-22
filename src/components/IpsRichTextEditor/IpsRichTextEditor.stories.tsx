@@ -1,6 +1,7 @@
+import type { Theme } from '@mui/material/styles'
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
-import { ThemeProvider, createTheme } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
@@ -9,7 +10,8 @@ import Typography from '@mui/material/Typography'
 import { IpsRichTextEditor } from './IpsRichTextEditor'
 import type { IpsRteToolbarConfig } from './IpsRteToolbar.types'
 
-const theme = createTheme()
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const theme = (outer: Theme) => outer
 
 // ─── Meta ─────────────────────────────────────────────────────────────────────
 

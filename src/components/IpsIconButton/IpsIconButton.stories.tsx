@@ -1,6 +1,7 @@
+import type { Theme } from '@mui/material/styles'
 import React from 'react';
 import { Meta, StoryObj } from '@storybook/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
 import SvgIcon from '@mui/material/SvgIcon';
 import { IpsIconButton } from './IpsIconButton';
 import type { IpsIconButtonProps } from './IpsIconButton.types';
@@ -30,20 +31,8 @@ const SaveIcon = (props: any) => (
   </SvgIcon>
 );
 
-// Create a simple theme for Storybook
-const mockTheme = createTheme({
-  palette: {
-    primary: {
-      main: '#1565C0',
-    },
-    secondary: {
-      main: '#616161',
-    },
-    error: {
-      main: '#D32F2F',
-    },
-  },
-});
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const mockTheme = (outer: Theme) => outer
 
 const meta: Meta<typeof IpsIconButton> = {
   title: 'Components/IpsIconButton',

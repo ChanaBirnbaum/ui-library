@@ -55,7 +55,7 @@ const preview: Preview = {
         <CacheProvider value={cache}>
           <ThemeProvider theme={muiTheme}>
             <CssBaseline />
-            <div dir={dir} style={{ fontFamily: '"Rubik", "Heebo", "Inter", sans-serif' }}>
+            <div dir={dir} style={{ fontFamily: muiTheme.typography.fontFamily }}>
               <Story />
             </div>
           </ThemeProvider>

@@ -6,6 +6,7 @@ import StepContent from '@mui/material/StepContent'
 import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
+import { tokensOf } from '../../theme/tokens'
 import SvgIcon from '@mui/material/SvgIcon'
 import type { IpsStepperProps, IpsStepItem, IpsStepStatus, IpsStepRenderContext } from './IpsStepper.types'
 
@@ -66,30 +67,32 @@ function IpsStepIcon({ icon, className, status = 'pending', customIcon, renderFn
   const isActive = status === 'active'
   const isDisabled = status === 'disabled'
 
-  const bgColor = isCompleted || isActive
-    ? 'primary.main'
-    : isDisabled
-      ? 'action.disabled'
-      : 'text.disabled'
-
+  // Figma "Step Indicator": filled circle when current/completed, outlined when not started.
   return (
     <Box
       className={className}
-      sx={{
-        width: 24,
-        height: 24,
-        borderRadius: '50%',
-        bgcolor: bgColor,
-        color: 'common.white',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        flexShrink: 0,
+      sx={(theme) => {
+        const st = tokensOf(theme).stepper
+        const filled = isCompleted || isActive
+        return {
+          width: st['circle-size'],
+          height: st['circle-size'],
+          borderRadius: '50%',
+          bgcolor: filled ? (isCompleted ? st.color['completed-bg'] : st.color['active-bg']) : 'transparent',
+          border: filled ? 'none' : `${st['connector-width']} solid ${st.color['upcoming-border']}`,
+          color: filled ? st.color['active-text'] : st.color['upcoming-text'],
+          opacity: isDisabled ? 0.5 : 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: st['font-size'],
+          lineHeight: st['line-height'],
+          fontWeight: isActive ? st['font-weight-active'] : st['font-weight'],
+          flexShrink: 0,
+        }
       }}
     >
-      {isCompleted ? <CheckIcon sx={{ fontSize: 16, color: 'inherit' }} /> : icon}
+      {isCompleted ? <CheckIcon sx={{ fontSize: 24, color: 'inherit' }} /> : icon}
     </Box>
   )
 }

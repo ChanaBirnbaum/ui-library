@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import type { IpsTokens } from './tokens'
 
 // ─── Custom theme shape ───────────────────────────────────────────────────────
 // Exported so consumers can type-annotate variables they destructure from theme.custom.
@@ -29,6 +30,12 @@ export interface IpsThemeCustom {
     /** Categorical palette (8 colours) for multi-series charts */
     categorical: string[]
   }
+  /**
+   * Every @ips/design-tokens value for this theme's mode (component tokens included):
+   * theme.custom.tokens.button.primary.bg, theme.custom.tokens.field.height …
+   * Prefer useIpsTokens() inside components.
+   */
+  tokens: IpsTokens
 }
 
 // ─── MUI module augmentations ─────────────────────────────────────────────────
@@ -37,9 +44,11 @@ declare module '@mui/material/styles' {
   /** Adds theme.typography.display (48 px / bold / 1.25 lh) */
   interface TypographyVariants {
     display: CSSProperties
+    label: CSSProperties
   }
   interface TypographyVariantsOptions {
     display?: CSSProperties
+    label?: CSSProperties
   }
   /** Adds theme.custom with radius, spacing scale, and chart palettes */
   interface Theme {
@@ -53,5 +62,6 @@ declare module '@mui/material/styles' {
 declare module '@mui/material/Typography' {
   interface TypographyPropsVariantOverrides {
     display: true
+    label: true
   }
 }

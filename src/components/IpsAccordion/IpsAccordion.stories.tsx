@@ -1,9 +1,10 @@
+import type { Theme } from '@mui/material/styles'
 import type { Meta, StoryObj } from '@storybook/react'
 import { ThemeProvider } from '@mui/material/styles'
-import { createTheme } from '@mui/material/styles'
 import { IpsAccordion } from './IpsAccordion'
 
-const theme = createTheme()
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const theme = (outer: Theme) => outer
 
 const meta: Meta<typeof IpsAccordion> = {
   title: 'Components/IpsAccordion',

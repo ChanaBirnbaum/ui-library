@@ -1,6 +1,7 @@
+import type { Theme } from '@mui/material/styles'
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
-import { ThemeProvider, createTheme } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -8,7 +9,8 @@ import { IpsToastProvider } from './IpsToastProvider'
 import { useToast } from './useToast'
 import { TOAST_TYPES } from './IpsToast.types'
 
-const theme = createTheme()
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const theme = (outer: Theme) => outer
 
 const meta: Meta<typeof IpsToastProvider> = {
   title: 'Components/IpsToast',

@@ -1,10 +1,12 @@
+import type { Theme } from '@mui/material/styles'
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
 import { IpsChipSelect } from './IpsChipSelect';
 import type { IpsChipSelectProps, IpsChipSelectOption } from './IpsChipSelect.types';
 
-const theme = createTheme();
+// The IPS theme from .storybook/preview.tsx (design tokens + toolbar Light/Dark and direction)
+const theme = (outer: Theme) => outer
 
 const meta: Meta<typeof IpsChipSelect> = {
   title: 'Form/IpsChipSelect',

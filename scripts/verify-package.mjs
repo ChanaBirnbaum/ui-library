@@ -21,6 +21,12 @@ const bad = (m) => { failed++; console.log(`  \x1b[31mFAIL\x1b[0m  ${m}`) }
 const warn = (m) => console.log(`  \x1b[33mWARN\x1b[0m  ${m}`)
 const head = (m) => console.log(`\n${m}`)
 
+// 0 — no local (file:) dependencies: they cannot be installed from the registry
+head('0. Dependencies come from the registry')
+const localDeps = Object.entries({ ...pkg.dependencies, ...pkg.peerDependencies }).filter(([, v]) => String(v).startsWith('file:'))
+if (localDeps.length) bad(`local dependencies: ${localDeps.map(([n, v]) => `${n}@${v}`).join(', ')} — publish them and use a version range (e.g. "^1.0.0")`)
+else ok('no file: dependencies')
+
 // 1 — every advertised entry point exists on disk
 head('1. Entry points resolve')
 for (const [field, p] of [

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { ThemeProvider, Box, Typography } from '@mui/material'
-import { ipsTheme } from '../../theme/ipsTheme'
+import type { Theme } from '@mui/material/styles'
 import { IpsCarousel } from './IpsCarousel'
 import type { IpsCarouselProps } from './IpsCarousel.types'
 
@@ -10,7 +10,7 @@ const meta: Meta<typeof IpsCarousel> = {
   component: IpsCarousel,
   decorators: [
     (Story) => (
-      <ThemeProvider theme={ipsTheme}>
+      <ThemeProvider theme={(outer: Theme) => outer /* IPS theme from preview.tsx */}>
         <Box sx={{ maxWidth: 600, mx: 'auto', p: 2 }}>
           <Story />
         </Box>

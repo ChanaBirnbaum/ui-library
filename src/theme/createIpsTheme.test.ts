@@ -6,7 +6,7 @@ describe('createIpsTheme', () => {
   // not inherit (Chip labels above all).
   it.each(['light', 'dark'] as const)('leads with Rubik in %s mode', (mode) => {
     const theme = createIpsTheme(mode)
-    expect(theme.typography.fontFamily).toBe('"Rubik", "Heebo", "Inter", sans-serif')
+    expect(theme.typography.fontFamily).toBe('Rubik, Heebo, Inter, sans-serif')
   })
 
   // The tokens set size/weight/spacing only. MUI fills its own variants in from
@@ -54,5 +54,38 @@ describe('createIpsTheme', () => {
       // quietly win over an explicitly requested fullWidth.
       '&.MuiFormControl-fullWidth': { width: '100%' },
     })
+  })
+})
+
+describe('createIpsTheme reads @ips/design-tokens', () => {
+  it.each(['light', 'dark'] as const)('palette, shape and spacing come from the tokens (%s)', (mode) => {
+    const { values } = require('@ips/design-tokens/values')
+    const t = values[mode]
+    const theme = createIpsTheme(mode)
+    expect(theme.palette.primary.main).toBe(t.theme.primary.main)
+    expect(theme.palette.text.primary).toBe(t.theme.text.primary)
+    expect(theme.palette.background.paper).toBe(t.theme.background.paper)
+    expect(theme.palette.action.hover).toBe(t.theme.action.hover)
+    expect(theme.shape.borderRadius).toBe(parseFloat(t.radius.base))
+    expect(theme.spacing(1)).toBe('8px')
+    expect(theme.custom.tokens).toEqual(t)
+  })
+
+  it('dark mode is dark', () => {
+    const light = createIpsTheme('light')
+    const dark = createIpsTheme('dark')
+    expect(dark.palette.background.default).not.toBe(light.palette.background.default)
+    expect(dark.palette.text.primary).toBe('#edf2f7')
+  })
+
+  it('controls are styled from their component tokens', () => {
+    const { values } = require('@ips/design-tokens/values')
+    const t = values.light
+    const c = createIpsTheme('light').components as Record<string, any>
+    expect(c.MuiButton.styleOverrides.containedPrimary.backgroundColor).toBe(t.button.primary.bg)
+    expect(c.MuiButton.styleOverrides.sizeMedium.minHeight).toBe(t.button.medium.height)
+    expect(c.MuiOutlinedInput.styleOverrides.root.borderRadius).toBe(t.field.radius)
+    expect(c.MuiSwitch.styleOverrides.root.width).toBe(t.switch.width)
+    expect(c.MuiTab.styleOverrides.root.minHeight).toBe(t.tabs.height)
   })
 })

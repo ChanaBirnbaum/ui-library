@@ -40,6 +40,8 @@ export default defineConfig({
         /^date-fns\//,
         'moment',
         'html2canvas',
+        '@ips/design-tokens',
+        /^@ips\/design-tokens\//,
       ],
       output: [
         // CJS: single bundle (unchanged behaviour for require() consumers)
