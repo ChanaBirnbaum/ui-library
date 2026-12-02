@@ -1,3 +1,3 @@
-import { IpsPillSelectProps } from './IpsPillSelect.types';
-
-export declare const IpsPillSelect: import('react').ForwardRefExoticComponent<IpsPillSelectProps & import('react').RefAttributes<HTMLDivElement>>;
+import React from 'react';
+import type { IpsPillSelectProps } from './IpsPillSelect.types';
+export declare const IpsPillSelect: React.ForwardRefExoticComponent<IpsPillSelectProps & React.RefAttributes<HTMLDivElement>>;

@@ -18,11 +18,47 @@ export type { IpsTextFieldProps } from './components/IpsTextField/IpsTextField.t
 export { IpsTextArea } from './components/IpsTextArea'
 export type { IpsTextAreaProps } from './components/IpsTextArea/IpsTextArea.types'
 export { IpsIconButton } from './components/IpsIconButton'
-export type { IpsIconButtonProps } from './components/IpsIconButton/IpsIconButton.types'
+export type { IpsIconButtonProps, IpsIconButtonVariant } from './components/IpsIconButton/IpsIconButton.types'
 export { IpsToolTips } from './components/IpsToolTips'
 export type { IpsToolTipsProps } from './components/IpsToolTips/IpsToolTips.types'
 export { IpsSelect } from './components/IpsSelect'
 export type { IpsSelectProps, IpsSelectOption } from './components/IpsSelect/IpsSelect.types'
+export { IpsSelectMobile } from './components/IpsSelectMobile'
+export type { IpsSelectMobileProps, IpsSelectMobileValue, IpsSelectMobileVariant } from './components/IpsSelectMobile'
+export { IpsMultiSelectMobile } from './components/IpsMultiSelectMobile'
+export type {
+  IpsMultiSelectMobileProps,
+  IpsMultiSelectMobileValue,
+  IpsMultiSelectMobilePicker,
+} from './components/IpsMultiSelectMobile'
+export { IpsRadioListMobile } from './components/IpsRadioListMobile'
+export type { IpsRadioListMobileProps, IpsRadioListMobileValue } from './components/IpsRadioListMobile'
+export { IpsSearchFieldMobile } from './components/IpsSearchFieldMobile'
+export type { IpsSearchFieldMobileProps } from './components/IpsSearchFieldMobile'
+export { IpsTextFieldMobile } from './components/IpsTextFieldMobile'
+export type { IpsTextFieldMobileProps } from './components/IpsTextFieldMobile'
+export { IpsTextAreaMobile } from './components/IpsTextAreaMobile'
+export type { IpsTextAreaMobileProps } from './components/IpsTextAreaMobile'
+export { IpsDatePickerMobile } from './components/IpsDatePickerMobile'
+export type { IpsDatePickerMobileProps } from './components/IpsDatePickerMobile'
+export { IpsTimePickerMobile } from './components/IpsTimePickerMobile'
+export type { IpsTimePickerMobileProps } from './components/IpsTimePickerMobile'
+export { IpsRadioGroupMobile } from './components/IpsRadioGroupMobile'
+export type {
+  IpsRadioGroupMobileOption,
+  IpsRadioGroupMobileProps,
+  IpsRadioGroupMobileValue,
+} from './components/IpsRadioGroupMobile'
+export { IpsRadioGroup } from './components/IpsRadioGroup'
+export type {
+  IpsRadioGroupOption,
+  IpsRadioGroupProps,
+  IpsRadioGroupValue,
+  IpsRadioGroupVariant,
+} from './components/IpsRadioGroup'
+export { IpsMenu } from './components/IpsMenu'
+export type { IpsMenuItem, IpsMenuProps, IpsMenuValue } from './components/IpsMenu'
+export { isIosWebKit } from './utils/platform'
 export { IpsAutocomplete, IPS_AUTOCOMPLETE_POPUP_CLASS } from './components/IpsAutocomplete'
 export type { IpsAutocompleteProps } from './components/IpsAutocomplete/IpsAutocomplete.types'
 export { IpsChipSelect } from './components/IpsChipSelect'
@@ -62,4 +98,6 @@ export type { IpsDrawerProps, IpsDrawerCloseReason, IpsDrawerRenderContext } fro
 export { IpsCarousel } from './components/IpsCarousel'
 export type { IpsCarouselProps, IpsCarouselDotContext, IpsCarouselArrowContext } from './components/IpsCarousel'
 export { IpsFileUpload } from './components/IpsFileUpload'
-export type { IpsFileUploadProps, UploadResult } from './components/IpsFileUpload'
+export type { IpsFileUploadProps, UploadResult, FileUploadActionsOrder } from './components/IpsFileUpload'
+export { IpsFileUploadMobile } from './components/IpsFileUploadMobile'
+export type { IpsFileUploadMobileProps } from './components/IpsFileUploadMobile'

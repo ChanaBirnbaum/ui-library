@@ -1,92 +1,20 @@
-import { jsxs as s, jsx as e } from "react/jsx-runtime";
-import t from "@mui/material/Box";
-import n from "@mui/material/Button";
-import D from "@mui/material/Stack";
-import S from "@mui/material/CircularProgress";
-import $ from "@mui/icons-material/Save";
-import b from "@mui/icons-material/DeleteSweep";
-import { IpsDropZone as j } from "./IpsDropZone.js";
-import { IpsFileItem as k } from "./IpsFileItem.js";
-import { useFileUpload as N } from "./useFileUpload.js";
-function U(r) {
-  const {
-    camera: c = !1,
-    screenshot: m = !1,
-    scan: p = !1,
-    accept: d,
-    multiple: f = !0,
-    disabled: l = !1,
-    containerId: u,
-    className: a,
-    sx: x
-  } = r, {
-    files: o,
-    addFiles: I,
-    removeFile: h,
-    clearAll: F,
-    saveFiles: g,
-    loading: v,
-    canSave: y
-  } = N(r);
-  return /* @__PURE__ */ s(
-    t,
-    {
-      className: `ips-file-upload${a ? ` ${a}` : ""}`,
-      sx: { display: "flex", flexDirection: "column", gap: 2, ...x },
-      children: [
-        /* @__PURE__ */ e(
-          j,
-          {
-            onFilesAdded: I,
-            camera: c,
-            screenshot: m,
-            scan: p,
-            accept: d,
-            multiple: f,
-            disabled: l,
-            containerId: u
-          }
-        ),
-        o.length > 0 && /* @__PURE__ */ e(D, { spacing: 0.75, children: o.map(({ file: i, hasError: z, errorMessage: C }) => /* @__PURE__ */ e(
-          k,
-          {
-            file: i,
-            hasError: z,
-            errorMessage: C,
-            onDelete: h
-          },
-          `${i.name}-${i.size}`
-        )) }),
-        /* @__PURE__ */ s(t, { sx: { display: "flex", gap: 1, justifyContent: "flex-start" }, children: [
-          /* @__PURE__ */ e(
-            n,
-            {
-              variant: "contained",
-              size: "small",
-              disabled: !y || l,
-              onClick: g,
-              startIcon: v ? /* @__PURE__ */ e(S, { size: 16, color: "inherit" }) : /* @__PURE__ */ e($, {}),
-              children: "שמור קבצים"
-            }
-          ),
-          /* @__PURE__ */ e(
-            n,
-            {
-              variant: "outlined",
-              size: "small",
-              color: "error",
-              disabled: o.length === 0 || l,
-              onClick: F,
-              startIcon: /* @__PURE__ */ e(b, {}),
-              children: "נקה הכל"
-            }
-          )
-        ] })
-      ]
-    }
-  );
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import CircularProgress from '@mui/material/CircularProgress';
+import SaveIcon from '@mui/icons-material/Save';
+import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
+import { IpsDropZone } from './IpsDropZone';
+import { IpsFileItem } from './IpsFileItem';
+import { useFileUpload } from './useFileUpload';
+export function IpsFileUpload(props) {
+    const { camera = false, screenshot = false, scan = false, accept, multiple = true, disabled = false, containerId, className, sx, separatorLabel, actionsOrder = 'save-first', } = props;
+    const { files, addFiles, removeFile, clearAll, saveFiles, loading, canSave, } = useFileUpload(props);
+    const saveButton = (_jsx(Button, { variant: "contained", size: "small", disabled: !canSave || disabled, onClick: saveFiles, startIcon: loading
+            ? _jsx(CircularProgress, { size: 16, color: "inherit" })
+            : _jsx(SaveIcon, {}), children: "\u05E9\u05DE\u05D5\u05E8 \u05E7\u05D1\u05E6\u05D9\u05DD" }));
+    const clearAllButton = (_jsx(Button, { variant: "outlined", size: "small", color: "error", disabled: files.length === 0 || disabled, onClick: clearAll, startIcon: _jsx(DeleteSweepIcon, {}), children: "\u05E0\u05E7\u05D4 \u05D4\u05DB\u05DC" }));
+    return (_jsxs(Box, { className: `ips-file-upload${className ? ` ${className}` : ''}`, sx: { display: 'flex', flexDirection: 'column', gap: 2, ...sx }, children: [_jsx(IpsDropZone, { onFilesAdded: addFiles, camera: camera, screenshot: screenshot, scan: scan, accept: accept, multiple: multiple, disabled: disabled, containerId: containerId, separatorLabel: separatorLabel }), files.length > 0 && (_jsx(Stack, { spacing: 0.75, children: files.map(({ file, hasError, errorMessage }) => (_jsx(IpsFileItem, { file: file, hasError: hasError, errorMessage: errorMessage, onDelete: removeFile }, `${file.name}-${file.size}`))) })), _jsx(Box, { className: "ips-file-upload-actions", sx: { display: 'flex', gap: 1, justifyContent: 'flex-start' }, children: actionsOrder === 'clear-first' ? (_jsxs(_Fragment, { children: [clearAllButton, saveButton] })) : (_jsxs(_Fragment, { children: [saveButton, clearAllButton] })) })] }));
 }
-U.displayName = "IpsFileUpload";
-export {
-  U as IpsFileUpload
-};
+IpsFileUpload.displayName = 'IpsFileUpload';

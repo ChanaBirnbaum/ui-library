@@ -1,258 +1,356 @@
-import { jsx as t, jsxs as N } from "react/jsx-runtime";
-import { useState as r, useRef as ze, useMemo as ye, useEffect as Me } from "react";
-import J from "@mui/material/Box";
-import Fe from "@mui/material/Paper";
-import De from "@mui/material/Table";
-import Ae from "@mui/material/TableContainer";
-import Pe from "@mui/material/TextField";
-import Ve from "@mui/material/Typography";
-import _e from "@mui/material/InputAdornment";
-import K from "@mui/material/Checkbox";
-import ke from "@mui/icons-material/Search";
-import { useReactTable as He } from "../../node_modules/@tanstack/react-table/build/lib/index.js";
-import { flexRender as Eo } from "../../node_modules/@tanstack/react-table/build/lib/index.js";
-import { useVirtualizer as je } from "../../node_modules/@tanstack/react-virtual/dist/esm/index.js";
-import { TableHeader as Be } from "./components/TableHeader.js";
-import { TableBody as Oe } from "./components/TableBody.js";
-import { TableFooter as Ge } from "./components/TableFooter.js";
-import { SkeletonRows as Le } from "./components/SkeletonRows.js";
-import { ExpandCell as We } from "./components/ExpandCell.js";
-import { DeleteConfirmDialog as Xe } from "./components/DeleteConfirmDialog.js";
-import { getExpandedRowModel as qe, getPaginationRowModel as Ze, getFilteredRowModel as Ne, getSortedRowModel as Je, getCoreRowModel as Ke } from "../../node_modules/@tanstack/table-core/build/lib/index.js";
-const Qe = {
-  sm: { py: 0.5, px: 1, fontSize: "0.75rem", height: 32 },
-  md: { py: 1, px: 2, fontSize: "0.875rem", height: 48 },
-  lg: { py: 1.5, px: 2, fontSize: "1rem", height: 64 }
-}, Ue = { sm: 33, md: 49, lg: 65 }, Q = {
-  "& .MuiTableBody-root .MuiTableCell-root": {
-    borderBottom: "1px solid",
-    borderColor: "grey.100"
-  }
-}, Ye = {
-  default: Q,
-  bordered: {
-    "& .MuiTableCell-root": {
-      border: "1px solid",
-      borderColor: "divider"
-    }
-  },
-  striped: Q
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useMemo, useState, useRef, useEffect, useLayoutEffect, useCallback, } from 'react';
+import Box from '@mui/material/Box';
+import Paper from '@mui/material/Paper';
+import MuiTable from '@mui/material/Table';
+import MuiTableBody from '@mui/material/TableBody';
+import TableContainer from '@mui/material/TableContainer';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import InputAdornment from '@mui/material/InputAdornment';
+import Checkbox from '@mui/material/Checkbox';
+import SearchIcon from '@mui/icons-material/Search';
+import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, getExpandedRowModel, flexRender, } from '@tanstack/react-table';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { TableHeader } from './components/TableHeader';
+import { TableBody } from './components/TableBody';
+import { TableFooter } from './components/TableFooter';
+import { SkeletonRows } from './components/SkeletonRows';
+import { ExpandCell } from './components/ExpandCell';
+import { DeleteConfirmDialog } from './components/DeleteConfirmDialog';
+import { useAutoFitColumns } from './components/useAutoFitColumns';
+// `minHeight` (not `height`) so a row with wrapped text grows instead of
+// overflowing its own cell box.
+const SIZE_CELL_SX = {
+    sm: { py: 0.5, px: 1, fontSize: '0.75rem', minHeight: 32 },
+    md: { py: 1, px: 2, fontSize: '0.875rem', minHeight: 48 },
+    lg: { py: 1.5, px: 2, fontSize: '1rem', minHeight: 64 },
 };
-function Ro(U) {
-  var Z;
-  const {
-    data: Y,
-    columns: T,
-    expandedContent: z,
-    onEdit: y,
-    onDelete: c,
-    onSave: f,
-    customActions: M = [],
-    pagination: h = !1,
-    sorting: S = !1,
-    filtering: s = !1,
-    isLoading: C = !1,
-    emptyState: $,
-    stickyHeader: ee = !1,
-    variant: F = "default",
-    size: w = "md",
-    sx: oe,
-    onRowClick: te,
-    checkboxSelection: b = !1,
-    onSelectionChange: D,
-    getRowId: A,
-    maxHeight: P,
-    virtualScroll: g = !1
-  } = U, le = S !== !1, R = Array.isArray(S), V = s === !0 || typeof s == "object" && s !== null && s.global !== !1, _ = typeof s == "object" && s !== null && s.perColumn === !0, k = h !== !1, a = h === !1 ? null : h ?? {}, m = !!z, H = !!f, x = !!y || !!c || H || M.length > 0, [ne, ae] = r([]), [ie, re] = r([]), [j, B] = r(""), [{ pageIndex: se, pageSize: O }, de] = r({
-    pageIndex: 0,
-    pageSize: (a == null ? void 0 : a.pageSize) ?? 10
-  }), [ce, ge] = r({}), [G, me] = r({}), [L, u] = r({ rowId: null, values: {} }), [v, E] = r(null), W = ze(null), ue = ye(() => {
-    const e = [...T];
-    return m && e.unshift({
-      id: "_expand",
-      header: () => null,
-      cell: ({ row: o }) => /* @__PURE__ */ t(We, { row: o }),
-      enableSorting: !1,
-      enableColumnFilter: !1,
-      size: 48
-    }), b && e.unshift({
-      id: "_select",
-      header: ({ table: o }) => /* @__PURE__ */ t(
-        K,
-        {
-          checked: o.getIsAllRowsSelected(),
-          indeterminate: o.getIsSomeRowsSelected(),
-          onChange: o.getToggleAllRowsSelectedHandler(),
-          size: "small",
-          sx: { p: 0.5 }
-        }
-      ),
-      cell: ({ row: o }) => /* @__PURE__ */ t(
-        K,
-        {
-          checked: o.getIsSelected(),
-          disabled: !o.getCanSelect(),
-          onChange: o.getToggleSelectedHandler(),
-          size: "small",
-          sx: { p: 0.5 },
-          onClick: (i) => i.stopPropagation()
-        }
-      ),
-      enableSorting: !1,
-      enableColumnFilter: !1,
-      size: 40
-    }), x && e.push({
-      id: "_actions",
-      header: () => null,
-      cell: () => null,
-      enableSorting: !1,
-      enableColumnFilter: !1
-    }), e;
-  }, [T, m, x, b]), l = He({
-    data: Y,
-    columns: ue,
-    state: {
-      sorting: R ? S : ne,
-      columnFilters: ie,
-      globalFilter: j,
-      pagination: { pageIndex: se, pageSize: O },
-      expanded: ce,
-      rowSelection: G
+// Row height estimates for the virtualizer / skeleton fitting (cell height + 1px border)
+const SIZE_ROW_HEIGHT = { sm: 33, md: 49, lg: 65 };
+// Thin horizontal rule between body rows, independent of the `bordered` variant
+// (which additionally draws vertical/outer grid lines).
+const ROW_DIVIDER_SX = {
+    '& .MuiTableBody-root .MuiTableCell-root': {
+        borderBottom: '1px solid',
+        borderColor: 'grey.100',
     },
-    onSortingChange: R ? void 0 : ae,
-    onColumnFiltersChange: re,
-    onGlobalFilterChange: B,
-    onPaginationChange: de,
-    onExpandedChange: ge,
-    onRowSelectionChange: me,
-    enableRowSelection: b,
-    getCoreRowModel: Ke(),
-    getSortedRowModel: le ? Je() : void 0,
-    getFilteredRowModel: V || _ ? Ne() : void 0,
-    getPaginationRowModel: k ? Ze() : void 0,
-    getExpandedRowModel: m ? qe() : void 0,
-    getRowCanExpand: m ? () => !0 : void 0,
-    manualPagination: !1,
-    manualSorting: R,
-    getRowId: A ? (e) => A(e) : void 0
-  });
-  Me(() => {
-    D && D(l.getSelectedRowModel().rows.map((e) => e.original));
-  }, [G]);
-  const pe = l.getRowModel().rows, X = je({
-    count: g ? pe.length : 0,
-    getScrollElement: () => W.current,
-    estimateSize: () => Ue[w] ?? 49,
-    overscan: 10
-  }), n = g ? X.getVirtualItems() : void 0, fe = X.getTotalSize(), he = n != null && n.length ? n[0].start : 0, Se = n != null && n.length ? fe - (((Z = n[n.length - 1]) == null ? void 0 : Z.end) ?? 0) : 0, Ce = (e) => {
-    var p;
-    const o = l.getRowModel().rows.find((d) => d.id === e);
-    if (!o) return;
-    const i = {};
-    for (const d of l.getAllColumns())
-      (p = d.columnDef.meta) != null && p.editable && (i[d.id] = o.getValue(d.id));
-    u({ rowId: e, values: i });
-  }, we = (e, o) => {
-    u((i) => ({ ...i, values: { ...i.values, [e]: o } }));
-  }, be = async (e) => {
-    const o = l.getRowModel().rows.find((p) => p.id === e);
-    if (!o || !f) return;
-    const i = Object.assign({}, o.original, L.values);
-    await f(o.original, i), u({ rowId: null, values: {} });
-  }, Re = () => u({ rowId: null, values: {} }), xe = (e) => E(e), ve = () => {
-    v && c && c(v), E(null);
-  }, Ee = () => E(null), Ie = () => $ ?? /* @__PURE__ */ t(Ve, { variant: "body2", color: "text.secondary", children: "אין נתונים להצגה" }), I = Qe[w], q = l.getVisibleLeafColumns().length, Te = P != null || g;
-  return /* @__PURE__ */ N(J, { sx: oe, children: [
-    V && /* @__PURE__ */ t(J, { sx: { mb: 1.5 }, children: /* @__PURE__ */ t(
-      Pe,
-      {
-        value: j,
-        onChange: (e) => B(e.target.value),
-        placeholder: "חיפוש...",
-        size: "small",
-        InputProps: {
-          startAdornment: /* @__PURE__ */ t(_e, { position: "start", children: /* @__PURE__ */ t(ke, { fontSize: "small", color: "action" }) })
-        },
-        sx: { minWidth: 240 }
-      }
-    ) }),
-    /* @__PURE__ */ t(
-      Fe,
-      {
-        variant: "outlined",
-        sx: { borderRadius: 1, overflow: "hidden", ...Ye[F] },
-        children: /* @__PURE__ */ t(
-          Ae,
-          {
-            ref: W,
-            sx: Te ? { maxHeight: P ?? 400, overflow: "auto" } : void 0,
-            children: /* @__PURE__ */ N(
-              De,
-              {
-                stickyHeader: ee || g,
-                size: w === "sm" ? "small" : "medium",
-                children: [
-                  /* @__PURE__ */ t(
-                    Be,
-                    {
-                      table: l,
-                      showPerColumnFilter: _,
-                      cellSx: I
-                    }
-                  ),
-                  C ? /* @__PURE__ */ t("tbody", { children: /* @__PURE__ */ t(Le, { rowCount: O, columnCount: q, cellSx: I }) }) : /* @__PURE__ */ t(
-                    Oe,
-                    {
-                      table: l,
-                      editingState: L,
-                      onEditValueChange: we,
-                      onStartInlineEdit: Ce,
-                      onSaveInline: be,
-                      onCancelEdit: Re,
-                      onEdit: y,
-                      onDeleteRequest: c ? xe : void 0,
-                      expandedContent: z,
-                      customActions: M,
-                      hasInlineEdit: H,
-                      hasActionColumn: x,
-                      variant: F,
-                      cellSx: I,
-                      renderEmptyState: Ie,
-                      isLoading: C,
-                      onRowClick: te,
-                      virtualItems: n,
-                      paddingTop: he,
-                      paddingBottom: Se
-                    }
-                  ),
-                  k && !C && /* @__PURE__ */ t(
-                    Ge,
-                    {
-                      table: l,
-                      totalRows: l.getFilteredRowModel().rows.length,
-                      pageSizeOptions: a == null ? void 0 : a.pageSizeOptions,
-                      showTotal: a == null ? void 0 : a.showTotal,
-                      colSpan: q
-                    }
-                  )
-                ]
-              }
-            )
-          }
-        )
-      }
-    ),
-    /* @__PURE__ */ t(
-      Xe,
-      {
-        open: v !== null,
-        onConfirm: ve,
-        onCancel: Ee
-      }
-    )
-  ] });
-}
-export {
-  Ro as IpsDataTable,
-  Eo as flexRender
 };
+const VARIANT_SX = {
+    default: ROW_DIVIDER_SX,
+    bordered: {
+        '& .MuiTableCell-root': {
+            border: '1px solid',
+            borderColor: 'divider',
+        },
+    },
+    striped: ROW_DIVIDER_SX,
+};
+export function IpsDataTable(props) {
+    const { data, columns, expandedContent, onEdit, onDelete, onSave, customActions = [], pagination = false, sorting = false, filtering = false, isLoading = false, emptyState, stickyHeader = false, variant = 'default', size = 'md', sx, onRowClick, checkboxSelection = false, onSelectionChange, getRowId, maxHeight, virtualScroll = false, cellOverflow = 'wrap', } = props;
+    // -------------------------------------------------------------------------
+    // Derived flags
+    // -------------------------------------------------------------------------
+    const hasSorting = sorting !== false;
+    const isControlledSorting = Array.isArray(sorting);
+    const hasGlobalFilter = filtering === true ||
+        (typeof filtering === 'object' && filtering !== null && filtering.global !== false);
+    const hasPerColumnFilter = typeof filtering === 'object' &&
+        filtering !== null &&
+        filtering.perColumn === true;
+    const hasPagination = pagination !== false;
+    const paginationConfig = pagination === false ? null : pagination ?? {};
+    const hasExpand = !!expandedContent;
+    const hasInlineEdit = !!onSave;
+    const hasActionColumn = !!onEdit || !!onDelete || hasInlineEdit || customActions.length > 0;
+    // The action column is sized from its buttons rather than its (empty)
+    // content. Inline editing swaps in a save + cancel pair, hence the floor of 2.
+    const actionButtonCount = Math.max((hasInlineEdit || onEdit ? 1 : 0) + (onDelete ? 1 : 0) + customActions.length, hasInlineEdit ? 2 : 0);
+    const actionColumnWidth = 16 + 34 * actionButtonCount;
+    // -------------------------------------------------------------------------
+    // State
+    // -------------------------------------------------------------------------
+    const [internalSorting, setInternalSorting] = useState([]);
+    const [columnFilters, setColumnFilters] = useState([]);
+    const [globalFilter, setGlobalFilter] = useState('');
+    const [{ pageIndex, pageSize }, setPagination] = useState({
+        pageIndex: 0,
+        pageSize: paginationConfig?.pageSize ?? 10,
+    });
+    const [expanded, setExpanded] = useState({});
+    const [rowSelection, setRowSelection] = useState({});
+    const [editingState, setEditingState] = useState({ rowId: null, values: {} });
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const tableContainerRef = useRef(null);
+    // Live size of the scrollable viewport, used to fit the loading skeleton to
+    // the height the table actually got instead of overflowing it.
+    const [viewport, setViewport] = useState({ width: 0, height: 0, headerHeight: 0 });
+    const measureViewport = useCallback(() => {
+        const el = tableContainerRef.current;
+        if (!el)
+            return;
+        const headerEl = el.querySelector('thead');
+        const next = {
+            width: el.clientWidth,
+            height: el.clientHeight,
+            headerHeight: headerEl ? headerEl.getBoundingClientRect().height : 0,
+        };
+        setViewport((prev) => prev.width === next.width &&
+            prev.height === next.height &&
+            prev.headerHeight === next.headerHeight
+            ? prev
+            : next);
+    }, []);
+    useLayoutEffect(() => {
+        const el = tableContainerRef.current;
+        if (!el)
+            return;
+        measureViewport();
+        if (typeof ResizeObserver === 'undefined')
+            return;
+        const observer = new ResizeObserver(measureViewport);
+        observer.observe(el);
+        const headerEl = el.querySelector('thead');
+        if (headerEl)
+            observer.observe(headerEl);
+        return () => observer.disconnect();
+    }, [measureViewport]);
+    // The header row is re-rendered when these change, so re-measure it.
+    useLayoutEffect(() => {
+        measureViewport();
+    }, [measureViewport, isLoading, size, hasPerColumnFilter, hasGlobalFilter]);
+    // -------------------------------------------------------------------------
+    // Enhanced columns (_select → _expand → data → _actions)
+    // -------------------------------------------------------------------------
+    const enhancedColumns = useMemo(() => {
+        const cols = [...columns];
+        if (hasExpand) {
+            cols.unshift({
+                id: '_expand',
+                header: () => null,
+                cell: ({ row }) => _jsx(ExpandCell, { row: row }),
+                enableSorting: false,
+                enableColumnFilter: false,
+                size: 48,
+                meta: { width: 48 },
+            });
+        }
+        if (checkboxSelection) {
+            cols.unshift({
+                id: '_select',
+                header: ({ table }) => (_jsx(Checkbox, { checked: table.getIsAllRowsSelected(), indeterminate: table.getIsSomeRowsSelected(), onChange: table.getToggleAllRowsSelectedHandler(), size: "small", sx: { p: 0.5 } })),
+                cell: ({ row }) => (_jsx(Checkbox, { checked: row.getIsSelected(), disabled: !row.getCanSelect(), onChange: row.getToggleSelectedHandler(), size: "small", sx: { p: 0.5 }, onClick: (e) => e.stopPropagation() })),
+                enableSorting: false,
+                enableColumnFilter: false,
+                size: 40,
+                meta: { width: 40 },
+            });
+        }
+        if (hasActionColumn) {
+            cols.push({
+                id: '_actions',
+                header: () => null,
+                cell: () => null,
+                enableSorting: false,
+                enableColumnFilter: false,
+                meta: { width: actionColumnWidth },
+            });
+        }
+        return cols;
+    }, [columns, hasExpand, hasActionColumn, checkboxSelection, actionColumnWidth]);
+    // -------------------------------------------------------------------------
+    // TanStack table instance
+    // -------------------------------------------------------------------------
+    const sortingState = isControlledSorting ? sorting : internalSorting;
+    const table = useReactTable({
+        data,
+        columns: enhancedColumns,
+        state: {
+            sorting: sortingState,
+            columnFilters,
+            globalFilter,
+            pagination: { pageIndex, pageSize },
+            expanded,
+            rowSelection,
+        },
+        onSortingChange: isControlledSorting ? undefined : setInternalSorting,
+        onColumnFiltersChange: setColumnFilters,
+        onGlobalFilterChange: setGlobalFilter,
+        onPaginationChange: setPagination,
+        onExpandedChange: setExpanded,
+        onRowSelectionChange: setRowSelection,
+        enableRowSelection: checkboxSelection,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: hasSorting ? getSortedRowModel() : undefined,
+        getFilteredRowModel: hasGlobalFilter || hasPerColumnFilter ? getFilteredRowModel() : undefined,
+        getPaginationRowModel: hasPagination ? getPaginationRowModel() : undefined,
+        getExpandedRowModel: hasExpand ? getExpandedRowModel() : undefined,
+        getRowCanExpand: hasExpand ? () => true : undefined,
+        manualPagination: false,
+        manualSorting: isControlledSorting,
+        getRowId: getRowId ? (row) => getRowId(row) : undefined,
+    });
+    // -------------------------------------------------------------------------
+    // Notify parent of selection changes
+    // -------------------------------------------------------------------------
+    useEffect(() => {
+        if (onSelectionChange) {
+            onSelectionChange(table.getSelectedRowModel().rows.map((r) => r.original));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [rowSelection]);
+    // -------------------------------------------------------------------------
+    // Virtual scroll
+    // -------------------------------------------------------------------------
+    const allRows = table.getRowModel().rows;
+    const rowVirtualizer = useVirtualizer({
+        count: virtualScroll ? allRows.length : 0,
+        getScrollElement: () => tableContainerRef.current,
+        estimateSize: () => SIZE_ROW_HEIGHT[size] ?? 49,
+        overscan: 10,
+        // Measure real row heights so rows with wrapped text are not clipped.
+        measureElement: (el) => el.getBoundingClientRect().height,
+    });
+    const virtualItems = virtualScroll ? rowVirtualizer.getVirtualItems() : undefined;
+    const totalVirtualSize = rowVirtualizer.getTotalSize();
+    const paddingTop = virtualItems?.length ? virtualItems[0].start : 0;
+    const paddingBottom = virtualItems?.length
+        ? totalVirtualSize - (virtualItems[virtualItems.length - 1]?.end ?? 0)
+        : 0;
+    // -------------------------------------------------------------------------
+    // Inline editing handlers
+    // -------------------------------------------------------------------------
+    const handleStartInlineEdit = (rowId) => {
+        const row = table.getRowModel().rows.find((r) => r.id === rowId);
+        if (!row)
+            return;
+        const values = {};
+        for (const col of table.getAllColumns()) {
+            if (col.columnDef.meta?.editable) {
+                values[col.id] = row.getValue(col.id);
+            }
+        }
+        setEditingState({ rowId, values });
+    };
+    const handleEditValueChange = (columnId, value) => {
+        setEditingState((prev) => ({ ...prev, values: { ...prev.values, [columnId]: value } }));
+    };
+    const handleSaveInline = async (rowId) => {
+        const row = table.getRowModel().rows.find((r) => r.id === rowId);
+        if (!row || !onSave)
+            return;
+        const updated = Object.assign({}, row.original, editingState.values);
+        await onSave(row.original, updated);
+        setEditingState({ rowId: null, values: {} });
+    };
+    const handleCancelEdit = () => setEditingState({ rowId: null, values: {} });
+    // -------------------------------------------------------------------------
+    // Delete handlers
+    // -------------------------------------------------------------------------
+    const handleDeleteRequest = (row) => setDeleteTarget(row);
+    const handleDeleteConfirm = () => {
+        if (deleteTarget && onDelete)
+            onDelete(deleteTarget);
+        setDeleteTarget(null);
+    };
+    const handleDeleteCancel = () => setDeleteTarget(null);
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+    const renderEmptyState = () => emptyState ?? (_jsx(Typography, { variant: "body2", color: "text.secondary", children: "\u05D0\u05D9\u05DF \u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05DC\u05D4\u05E6\u05D2\u05D4" }));
+    const cellSx = SIZE_CELL_SX[size];
+    const colSpan = table.getVisibleLeafColumns().length;
+    // -------------------------------------------------------------------------
+    // Auto-fit: share the available width between the columns by their content,
+    // so nobody has to declare widths up front.
+    // -------------------------------------------------------------------------
+    const pinnedColumnWidths = useMemo(() => {
+        const pinned = {};
+        for (const column of enhancedColumns) {
+            const id = column.id;
+            const declared = column.meta?.width;
+            if (id && typeof declared === 'number')
+                pinned[id] = declared;
+        }
+        // Control columns are sized by their icons, not by text.
+        if (checkboxSelection)
+            pinned._select = 40;
+        if (hasExpand)
+            pinned._expand = 48;
+        if (hasActionColumn)
+            pinned._actions = actionColumnWidth;
+        return pinned;
+    }, [
+        enhancedColumns,
+        checkboxSelection,
+        hasExpand,
+        hasActionColumn,
+        actionColumnWidth,
+    ]);
+    // Re-measure natural widths whenever the rendered content changes; a plain
+    // resize only redistributes what was already measured.
+    const autoFitSignature = useMemo(() => [
+        enhancedColumns.map((c) => c.id ?? '').join('|'),
+        allRows.length,
+        pageIndex,
+        pageSize,
+        size,
+        isLoading ? 'loading' : 'ready',
+    ].join('#'), [enhancedColumns, allRows.length, pageIndex, pageSize, size, isLoading]);
+    const { widths: autoWidths, isMeasuring } = useAutoFitColumns({
+        enabled: cellOverflow === 'ellipsis' && !isLoading,
+        containerRef: tableContainerRef,
+        availableWidth: viewport.width,
+        signature: autoFitSignature,
+        pinnedWidths: pinnedColumnWidths,
+    });
+    // Number of skeleton rows that fit in the space the table was given. Falls
+    // back to the page size before the first measurement (SSR / tests / auto
+    // height), and never renders more rows than the loaded page would.
+    const skeletonRowCount = useMemo(() => {
+        const rowHeight = SIZE_ROW_HEIGHT[size] ?? 49;
+        const usable = viewport.height - viewport.headerHeight;
+        if (viewport.height <= 0 || usable <= 0)
+            return pageSize;
+        const fits = Math.floor(usable / rowHeight);
+        return Math.max(1, hasPagination ? Math.min(fits, pageSize) : fits);
+    }, [viewport.height, viewport.headerHeight, size, pageSize, hasPagination]);
+    // -------------------------------------------------------------------------
+    // Render
+    // -------------------------------------------------------------------------
+    return (_jsxs(Box, { sx: [
+            {
+                // Fill whatever height the consumer allocated (resolves to `auto`
+                // when the parent is auto-height), and never spill out of it.
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                maxHeight: '100%',
+                minHeight: 0,
+                overflow: 'hidden',
+            },
+            ...(Array.isArray(sx) ? sx : [sx]),
+        ], children: [hasGlobalFilter && (_jsx(Box, { sx: { mb: 1.5, flexShrink: 0 }, children: _jsx(TextField, { value: globalFilter, onChange: (e) => setGlobalFilter(e.target.value), placeholder: "\u05D7\u05D9\u05E4\u05D5\u05E9...", size: "small", InputProps: {
+                        startAdornment: (_jsx(InputAdornment, { position: "start", children: _jsx(SearchIcon, { fontSize: "small", color: "action" }) })),
+                    }, sx: { minWidth: 240 } }) })), _jsxs(Paper, { variant: "outlined", sx: {
+                    borderRadius: 1,
+                    overflow: 'hidden',
+                    // The Paper owns the available height; the scroll area and the
+                    // pagination bar share it as flex children.
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: '1 1 auto',
+                    minHeight: 0,
+                    ...(maxHeight != null ? { maxHeight } : {}),
+                    ...VARIANT_SX[variant],
+                }, children: [_jsx(TableContainer, { ref: tableContainerRef, sx: { flex: '1 1 auto', minHeight: 0, overflow: 'auto' }, children: _jsxs(MuiTable, { stickyHeader: stickyHeader || virtualScroll || maxHeight != null, size: size === 'sm' ? 'small' : 'medium', 
+                            // Automatic layout: columns keep their content width, and only the
+                            // columns marked as clipping give room back (see cellOverflow.ts).
+                            // While auto-fit measures, the table must shrink-wrap to its
+                            // content instead of stretching, or the measured widths would be
+                            // the stretched ones rather than the natural ones.
+                            sx: cellOverflow === 'ellipsis'
+                                ? { width: isMeasuring ? 'auto' : '100%' }
+                                : undefined, children: [_jsx(TableHeader, { table: table, showPerColumnFilter: hasPerColumnFilter, cellSx: cellSx, cellOverflow: cellOverflow, autoWidths: autoWidths }), isLoading ? (_jsx(MuiTableBody, { children: _jsx(SkeletonRows, { rowCount: skeletonRowCount, columnCount: colSpan, cellSx: cellSx }) })) : (_jsx(TableBody, { table: table, editingState: editingState, onEditValueChange: handleEditValueChange, onStartInlineEdit: handleStartInlineEdit, onSaveInline: handleSaveInline, onCancelEdit: handleCancelEdit, onEdit: onEdit, onDeleteRequest: onDelete ? handleDeleteRequest : undefined, expandedContent: expandedContent, customActions: customActions, hasInlineEdit: hasInlineEdit, hasActionColumn: hasActionColumn, variant: variant, cellSx: cellSx, renderEmptyState: renderEmptyState, isLoading: isLoading, onRowClick: onRowClick, virtualItems: virtualItems, paddingTop: paddingTop, paddingBottom: paddingBottom, measureElement: virtualScroll ? rowVirtualizer.measureElement : undefined, cellOverflow: cellOverflow, autoWidths: autoWidths }))] }) }), hasPagination && (_jsx(TableFooter, { standalone: true, table: table, totalRows: table.getFilteredRowModel().rows.length, pageSizeOptions: paginationConfig?.pageSizeOptions, showTotal: paginationConfig?.showTotal, colSpan: colSpan }))] }), _jsx(DeleteConfirmDialog, { open: deleteTarget !== null, onConfirm: handleDeleteConfirm, onCancel: handleDeleteCancel })] }));
+}
+export { flexRender };

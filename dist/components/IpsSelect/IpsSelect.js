@@ -1,80 +1,59 @@
-import { jsxs as c, jsx as r, Fragment as S } from "react/jsx-runtime";
-import { forwardRef as I } from "react";
-import j from "@mui/material/FormControl";
-import A from "@mui/material/InputLabel";
-import F from "@mui/material/Select";
-import N from "@mui/material/MenuItem";
-import T from "@mui/material/FormHelperText";
-import k from "@mui/material/Checkbox";
-import E from "@mui/material/ListItemText";
-const L = I(
-  (d, h) => {
-    const {
-      options: t = [],
-      value: l,
-      onChange: m,
-      label: i,
-      readOnly: o = !1,
-      placeholder: s,
-      error: v = !1,
-      helperText: f,
-      multiple: a = !1,
-      disabled: x = !1,
-      className: y,
-      ...b
-    } = d, g = ["ips-select", y].filter(Boolean).join(" ");
-    return /* @__PURE__ */ c(
-      j,
-      {
-        className: g,
-        error: v,
-        disabled: x || o,
-        fullWidth: !0,
-        children: [
-          i && /* @__PURE__ */ r(A, { children: i }),
-          /* @__PURE__ */ r(
-            F,
-            {
-              ref: h,
-              value: l ?? (a ? [] : ""),
-              onChange: (e) => {
-                m && !o && m(e.target.value);
-              },
-              label: i,
-              multiple: a,
-              displayEmpty: !!s,
-              renderValue: (e) => {
-                var u;
-                return a && Array.isArray(e) ? e.length === 0 ? s || "" : e.map((n) => {
-                  var p;
-                  return ((p = t.find((C) => C.value === n)) == null ? void 0 : p.label) || n;
-                }).join(", ") : e === "" || e === void 0 ? s || "" : ((u = t.find((n) => n.value === e)) == null ? void 0 : u.label) || e;
-              },
-              sx: o ? {
-                pointerEvents: "none",
-                "& .MuiSelect-icon": {
-                  display: "none"
-                }
-              } : {},
-              ...b,
-              children: t.map((e) => /* @__PURE__ */ r(N, { value: e.value, children: a ? /* @__PURE__ */ c(S, { children: [
-                /* @__PURE__ */ r(
-                  k,
-                  {
-                    checked: Array.isArray(l) ? l.includes(e.value) : l === e.value
-                  }
-                ),
-                /* @__PURE__ */ r(E, { primary: e.label })
-              ] }) : e.label }, e.value))
-            }
-          ),
-          f && /* @__PURE__ */ r(T, { children: f })
-        ]
-      }
-    );
-  }
-);
-L.displayName = "IpsSelect";
-export {
-  L as IpsSelect
-};
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+import { forwardRef } from 'react';
+import FormControl from '@mui/material/FormControl';
+import InputLabel from '@mui/material/InputLabel';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import FormHelperText from '@mui/material/FormHelperText';
+import Checkbox from '@mui/material/Checkbox';
+import ListItemText from '@mui/material/ListItemText';
+import ListSubheader from '@mui/material/ListSubheader';
+import { groupOptions } from '../internal/optionGroups';
+export const IpsSelect = forwardRef((props, ref) => {
+    const { options = [], value, onChange, label, readOnly = false, placeholder, error = false, helperText, multiple = false, disabled = false, className, ...rest } = props;
+    const rootClass = ['ips-select', className].filter(Boolean).join(' ');
+    // Select-specific sx overrides for readOnly mode
+    const selectSx = readOnly
+        ? {
+            pointerEvents: 'none',
+            '& .MuiSelect-icon': {
+                display: 'none',
+            },
+        }
+        : {};
+    const handleChange = (event) => {
+        if (onChange && !readOnly) {
+            onChange(event.target.value);
+        }
+    };
+    const renderOption = (option) => (_jsx(MenuItem, { value: option.value, children: multiple ? (_jsxs(_Fragment, { children: [_jsx(Checkbox, { checked: Array.isArray(value)
+                        ? value.includes(option.value)
+                        : value === option.value }), _jsx(ListItemText, { primary: option.label })] })) : (option.label) }, option.value));
+    // Select does not accept fragments, so groups become a flat list: a subheader, then its items
+    const menuItems = groupOptions(options).flatMap((section) => {
+        const items = section.options.map(renderOption);
+        if (section.group === null) {
+            return items;
+        }
+        return [
+            _jsx(ListSubheader, { className: "ips-select-group", children: section.group }, `group-${section.group}`),
+            ...items,
+        ];
+    });
+    return (_jsxs(FormControl, { className: rootClass, error: error, disabled: disabled || readOnly, fullWidth: true, children: [label && _jsx(InputLabel, { children: label }), _jsx(Select, { ref: ref, value: value ?? (multiple ? [] : ''), onChange: handleChange, label: label, multiple: multiple, displayEmpty: !!placeholder, renderValue: (selected) => {
+                    if (multiple && Array.isArray(selected)) {
+                        if (selected.length === 0) {
+                            return placeholder || '';
+                        }
+                        return selected
+                            .map((val) => options.find((opt) => opt.value === val)?.label || val)
+                            .join(', ');
+                    }
+                    else if (selected === '' || selected === undefined) {
+                        return placeholder || '';
+                    }
+                    return options.find((opt) => opt.value === selected)?.label || selected;
+                }, sx: selectSx, ...rest, children: menuItems }), helperText && _jsx(FormHelperText, { children: helperText })] }));
+});
+IpsSelect.displayName = 'IpsSelect';
+export default IpsSelect;

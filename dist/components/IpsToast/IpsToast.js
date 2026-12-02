@@ -1,50 +1,30 @@
-import { jsxs as t, jsx as o } from "react/jsx-runtime";
-import r from "@mui/material/Box";
-import a from "@mui/material/IconButton";
-import s from "@mui/material/Typography";
-import l from "@mui/icons-material/Close";
-function x({ toast: e, onClose: i }) {
-  return /* @__PURE__ */ t(
-    r,
-    {
-      className: "ips-toast",
-      role: "alert",
-      sx: {
-        display: "flex",
-        alignItems: "center",
-        gap: 1.5,
-        px: 2,
-        py: 1.5,
-        mb: 1,
-        borderRadius: 2,
-        backgroundColor: e.bgColor,
-        color: "white",
-        boxShadow: 4,
-        minWidth: "22em",
-        maxWidth: "32em",
-        animation: "ips-toast-enter 0.3s ease forwards",
-        "@keyframes ips-toast-enter": {
-          from: { transform: "translateX(100%)", opacity: 0 },
-          to: { transform: "translateX(0)", opacity: 1 }
-        }
-      },
-      children: [
-        /* @__PURE__ */ o(r, { sx: { flexShrink: 0, display: "flex", alignItems: "center" }, children: e.icon }),
-        /* @__PURE__ */ o(s, { variant: "body2", sx: { flex: 1, fontWeight: 500, lineHeight: 1.4 }, children: e.message }),
-        /* @__PURE__ */ o(
-          a,
-          {
-            size: "small",
-            onClick: () => i(e.id),
-            sx: { color: "white", ml: 0.5, flexShrink: 0 },
-            "aria-label": "close",
-            children: /* @__PURE__ */ o(l, { fontSize: "small" })
-          }
-        )
-      ]
-    }
-  );
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import CloseIcon from '@mui/icons-material/Close';
+/** Distance of the toasts from the screen edges (the provider's container offset) */
+export const TOAST_EDGE_OFFSET_PX = 24;
+// On a narrow phone the toast never grows past the screen: at most the screen width minus both edge offsets
+const MAX_WIDTH_ON_SCREEN = `calc(100vw - ${TOAST_EDGE_OFFSET_PX * 2}px)`;
+export function IpsToastItem({ toast, onClose, closeButtonLabel }) {
+    return (_jsxs(Box, { className: "ips-toast", role: "alert", sx: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            px: 2,
+            py: 1.5,
+            mb: 1,
+            borderRadius: 2,
+            backgroundColor: toast.bgColor,
+            color: 'white',
+            boxShadow: 4,
+            minWidth: `min(22em, ${MAX_WIDTH_ON_SCREEN})`,
+            maxWidth: `min(32em, ${MAX_WIDTH_ON_SCREEN})`,
+            animation: 'ips-toast-enter 0.3s ease forwards',
+            '@keyframes ips-toast-enter': {
+                from: { transform: 'translateX(100%)', opacity: 0 },
+                to: { transform: 'translateX(0)', opacity: 1 },
+            },
+        }, children: [_jsx(Box, { sx: { flexShrink: 0, display: 'flex', alignItems: 'center' }, children: toast.icon }), _jsx(Typography, { variant: "body2", sx: { flex: 1, fontWeight: 500, lineHeight: 1.4 }, children: toast.message }), _jsx(IconButton, { size: "small", onClick: () => onClose(toast.id), sx: { color: 'white', ml: 0.5, flexShrink: 0 }, "aria-label": closeButtonLabel, children: _jsx(CloseIcon, { fontSize: "small" }) })] }));
 }
-export {
-  x as IpsToastItem
-};

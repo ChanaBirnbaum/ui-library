@@ -1,6 +1,5 @@
-import { default as React } from 'react';
-import { ActionDef } from '../IpsDataTable.types';
-
+import React from 'react';
+import type { ActionDef } from '../IpsDataTable.types';
 export interface ActionCellProps<T> {
     row: T;
     /** External edit handler (no inline edit) */
@@ -15,5 +14,7 @@ export interface ActionCellProps<T> {
     hasInlineEdit: boolean;
     customActions?: ActionDef<T>[];
     cellSx?: object;
+    /** Fixed column width — needed when the table uses a fixed layout */
+    width?: number | string;
 }
-export declare function ActionCell<T>({ row, onEdit, onStartInlineEdit, onDeleteRequest, onSaveInline, onCancelEdit, isEditing, hasInlineEdit, customActions, cellSx, }: ActionCellProps<T>): React.JSX.Element;
+export declare function ActionCell<T>({ row, onEdit, onStartInlineEdit, onDeleteRequest, onSaveInline, onCancelEdit, isEditing, hasInlineEdit, customActions, cellSx, width, }: ActionCellProps<T>): React.JSX.Element;

@@ -1,6 +1,5 @@
-import { default as React } from 'react';
-import { TextFieldProps } from '@mui/material/TextField';
-
+import React from 'react';
+import type { TextFieldProps } from '@mui/material/TextField';
 export type IpsTextFieldProps = TextFieldProps & {
     /** Content to render inside a start adornment */
     startAdornment?: React.ReactNode;
@@ -18,4 +17,6 @@ export type IpsTextFieldProps = TextFieldProps & {
     defaultValue?: string;
     /** Read-only mode (input cannot be edited) */
     readOnly?: boolean;
+    /** type="search" only: accessible name of the clear button (default: "Clear search") */
+    clearButtonLabel?: string;
 };

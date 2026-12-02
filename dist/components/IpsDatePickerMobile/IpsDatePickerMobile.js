@@ -1,0 +1,16 @@
+import { jsx as _jsx } from "react/jsx-runtime";
+import { forwardRef } from 'react';
+import { NativePickerField } from '../internal/NativePickerField';
+import { CalendarIcon } from '../internal/mobileFieldEndParts';
+// Mobile date field built on the native <input type="date">: a tap anywhere opens the OS date picker,
+// which avoids the locale issues of the MUI picker. No MUI components.
+const ISO_DATE_SEPARATOR = '-';
+const DISPLAY_SEPARATOR = '/';
+/** 'YYYY-MM-DD' → 'DD/MM/YYYY' */
+function formatIsoDate(value) {
+    const [year, month, day] = value.split(ISO_DATE_SEPARATOR);
+    return [day, month, year].join(DISPLAY_SEPARATOR);
+}
+export const IpsDatePickerMobile = forwardRef(({ formatValue = formatIsoDate, ...props }, ref) => (_jsx(NativePickerField, { ...props, ref: ref, inputType: "date", icon: _jsx(CalendarIcon, {}), formatValue: formatValue, rootClassName: "ips-date-picker-mobile" })));
+IpsDatePickerMobile.displayName = 'IpsDatePickerMobile';
+export default IpsDatePickerMobile;

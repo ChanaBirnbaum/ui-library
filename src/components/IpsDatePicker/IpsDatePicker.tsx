@@ -61,6 +61,7 @@ export const IpsDatePicker = forwardRef<HTMLDivElement, IpsDatePickerProps>(
   (
     {
       format = 'dd/MM/yyyy',
+      locale,
       rtl = false,
       error,
       helperText,

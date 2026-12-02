@@ -76,8 +76,9 @@ export const IpsButton = forwardRef<HTMLButtonElement, IpsButtonProps>((props, r
   const iconOnly = children === undefined || children === null || children === '' || children === false;
   const rootClass = ['ips-button', iconOnly && 'ips-button--icon-only', className].filter(Boolean).join(' ');
 
+  // RTL: a startIcon is shown at the end (as before); an explicit endIcon is kept instead of being dropped
   const resolvedStartIcon = isRtl ? undefined : startIcon;
-  const resolvedEndIcon   = isRtl ? startIcon : (muiProps.endIcon as any);
+  const resolvedEndIcon   = isRtl ? (startIcon ?? muiProps.endIcon) : (muiProps.endIcon as any);
 
   // Font weight and sizes come from the theme (button.* design tokens), so nothing is pinned here.
   const baseSx = {
