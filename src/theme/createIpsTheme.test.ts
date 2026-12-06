@@ -1,4 +1,5 @@
 import { createIpsTheme } from './createIpsTheme'
+import { px } from './tokens'
 
 describe('createIpsTheme', () => {
   // One value governs every component: the typography tokens carry no family of
@@ -90,7 +91,7 @@ describe('createIpsTheme reads @ips/design-tokens', () => {
     const t = values.light
     const c = createIpsTheme('light').components as Record<string, any>
     expect(c.MuiButton.styleOverrides.containedPrimary.backgroundColor).toBe(t.button.primary.bg)
-    expect(c.MuiButton.styleOverrides.sizeMedium.minHeight).toBe(t.button.medium.height)
+    expect(c.MuiButton.styleOverrides.sizeSmall.minHeight).toBe(px(t.button.small.height))
     expect(c.MuiOutlinedInput.styleOverrides.root.borderRadius).toBe(t.field.radius)
     expect(c.MuiSwitch.styleOverrides.root.width).toBe(t.switch.width)
     expect(c.MuiTab.styleOverrides.root.minHeight).toBe(t.tabs.height)

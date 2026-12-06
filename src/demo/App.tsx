@@ -247,14 +247,16 @@ function TextAreaPanel() {
   const [required, setRequired] = useState(false)
   const [wide, setWide] = useState(false)
   const [rows, setRows] = useState(4)
+  const [maxLength, setMaxLength] = useState<number | undefined>(100)
 
   return (
     <Box>
       <PropsTable props={[
         { name: 'label', value: 'string', description: 'תווית השדה' },
         { name: 'required', value: 'boolean', description: 'שדה חובה — כוכבית אדומה בכותרת' },
-        { name: 'wide', value: 'boolean', description: 'רוחב כפול (576px במקום 288px)' },
+        { name: 'wide', value: 'boolean', description: 'רוחב כפול (584px במקום 288px)' },
         { name: 'rows', value: 'number', description: 'מספר שורות' },
+        { name: 'maxLength', value: 'number', description: 'מספר תווים מקסימלי — מציג מונה תווים מתחת לשדה' },
         { name: 'disabled', value: 'boolean', description: 'מנטרל את השדה' },
         { name: 'error', value: 'boolean', description: 'מציג שגיאה עם אייקון בהלפר טקסט' },
       ]} />
@@ -269,6 +271,12 @@ function TextAreaPanel() {
             <IpsButton key={r} variant={rows === r ? 'contained' : 'outlined'} size="small" onClick={() => setRows(r)}>{r}</IpsButton>
           ))}
         </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="body2">maxLength:</Typography>
+          {[undefined, 50, 100, 200].map(m => (
+            <IpsButton key={m ?? 'none'} variant={maxLength === m ? 'contained' : 'outlined'} size="small" onClick={() => setMaxLength(m)}>{m ?? 'ללא'}</IpsButton>
+          ))}
+        </Box>
       </Box>
       <IpsTextArea
         label="שדה טקסט גדול"
@@ -279,6 +287,7 @@ function TextAreaPanel() {
         required={required}
         wide={wide}
         rows={rows}
+        maxLength={maxLength}
         error={error}
         helperText={error ? 'שגיאה בשדה זה' : 'הכנס תוכן'}
       />

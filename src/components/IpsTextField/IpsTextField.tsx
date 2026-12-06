@@ -5,11 +5,13 @@ import IconButton from '@mui/material/IconButton';
 import FormLabel from '@mui/material/FormLabel';
 import Box from '@mui/material/Box';
 import type { IpsTextFieldProps } from './IpsTextField.types';
+import { FIELD_LABEL_CLASS, FIELD_LABEL_SX } from '../internal/fieldLabel';
 
+// Figma Design System › Input › Error "Help text" icon (24px), coloured by the helper text.
 const AlertCircleIcon = () => (
   <svg
-    width="16"
-    height="16"
+    width="24"
+    height="24"
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
@@ -24,16 +26,17 @@ const AlertCircleIcon = () => (
   </svg>
 );
 
+// Figma Design System › Icons › search (24px), coloured by the adornment (theme: MuiOutlinedInput).
 const SearchIcon = () => (
   <svg
-    width="18"
-    height="18"
+    width="24"
+    height="24"
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M21 21L16.65 16.65" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M21 21L15 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -169,7 +172,8 @@ export const IpsTextField = forwardRef<HTMLInputElement, IpsTextFieldProps>(
           <FormLabel
             htmlFor={inputId}
             required={required}
-            sx={{ display: 'block', mb: '3px', fontSize: '12px', lineHeight: 1 }}
+            className={FIELD_LABEL_CLASS}
+            sx={FIELD_LABEL_SX}
           >
             {label}
           </FormLabel>

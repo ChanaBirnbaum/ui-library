@@ -1,20 +1,58 @@
 import type { Components, Theme } from '@mui/material/styles'
-import type { IpsTokens } from '../tokens'
+import { px, type IpsTokens } from '../tokens'
+
+/**
+ * Figma Design System › "Button": the sizes. button.small/medium/large in @ips/design-tokens 1.0.0 are
+ * 32/48/56 high; Figma is 32/40/48 ("M 40 default on desktop, L 48 forms and touch"). Values come from
+ * the token scales where one matches; Figma's 20px paddings, heights and icon sizes have no token, and
+ * its 15px medium label is rounded to font-size.md (16px). Once button.* matches, read it instead.
+ */
+function figmaButtonSizes(t: IpsTokens) {
+  const sp = t.spacing
+  const fw = t['font-weight']
+  return {
+    small: {
+      height: px(t.button.small.height), py: sp['1'], px: '20px', pxText: sp['4'], radius: t.radius.input,
+      fontSize: t['font-size'].base, icon: '20px', weightContained: fw.medium,
+    },
+    medium: {
+      height: 40, py: sp['2'], px: '20px', pxText: sp['4'], radius: t.button.radius,
+      fontSize: t['font-size'].md, icon: '20px', weightContained: fw.semibold,
+    },
+    large: {
+      height: 48, py: sp['3'], px: sp['6'], pxText: '20px', radius: t.button.radius,
+      fontSize: t['font-size'].md, icon: '24px', weightContained: fw.semibold,
+    },
+  }
+}
+type FigmaButtonSize = ReturnType<typeof figmaButtonSizes>['small']
 
 /** Figma page "Button" (Primary / Secondary / Text × small, medium, large) and "Icon button". */
 export function buttonOverrides(t: IpsTokens): Components<Theme> {
   const b = t.button
+  const fw = t['font-weight']
+  const sizes = figmaButtonSizes(t)
   const ring = (color: string, width: string) => `inset 0 0 0 ${width} ${color}`
-  const size = (s: IpsTokens['button']['medium']) => ({
+  const iconSlot = '& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)'
+  // With an icon, the padding on the text's side shrinks (Figma: e.g. small 20px by the icon, 16px by the text).
+  const padding = (s: FigmaButtonSize, border = '0px') => ({
+    padding: `${s.py} calc(${s.px} - ${border})`,
+    '&:not(.MuiButton-text):has(> .MuiButton-startIcon)': { paddingInlineEnd: `calc(${s.pxText} - ${border})` },
+    '&:not(.MuiButton-text):has(> .MuiButton-endIcon)': { paddingInlineStart: `calc(${s.pxText} - ${border})` },
+  })
+  const size = (s: FigmaButtonSize) => ({
     minHeight: s.height,
-    padding: `${s['padding-y']} ${s['padding-x']}`,
-    fontWeight: s['font-weight'],
+    ...padding(s),
+    borderRadius: s.radius,
+    fontSize: s.fontSize,
+    fontWeight: fw.regular,
+    [iconSlot]: { fontSize: s.icon },
+    '&.MuiButton-contained': { fontWeight: s.weightContained },
   })
-  // Outlined buttons draw a border inside the same box: take it off the padding so heights match Figma.
-  const outlinedSize = (s: IpsTokens['button']['medium']) => ({
-    padding: `calc(${s['padding-y']} - ${b['border-width']}) calc(${s['padding-x']} - ${b['border-width']})`,
-  })
-  const iconOnly = (s: IpsTokens['button']['medium']) => ({ minWidth: s.height, padding: s['icon-only-padding'] })
+  // Outlined buttons draw a border inside the same box: take it off the padding so widths match Figma.
+  const outlinedSize = (s: FigmaButtonSize) => padding(s, b['border-width'])
+  // Icon-only: a square as tall as the button, the icon centred (Figma "Icon" column).
+  const iconOnly = (s: FigmaButtonSize) => ({ minWidth: s.height, padding: 0 })
 
   return {
     MuiButton: {
@@ -28,15 +66,28 @@ export function buttonOverrides(t: IpsTokens): Components<Theme> {
           gap: b.gap,
           boxShadow: 'none',
           '& .MuiButton-startIcon, & .MuiButton-endIcon': { margin: 0 },
-          '& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)': { fontSize: b['icon-size'] },
-          // Icon-only buttons (no text child): square, Figma icon-only padding
-          '&.ips-button--icon-only.MuiButton-sizeSmall': iconOnly(b.small),
-          '&.ips-button--icon-only.MuiButton-sizeMedium': iconOnly(b.medium),
-          '&.ips-button--icon-only.MuiButton-sizeLarge': iconOnly(b.large),
+          [iconSlot]: { fontSize: b['icon-size'] },
+          // Figma gaps between label and icon: Primary 4px, Secondary 8px, Link 6px.
+          '&.MuiButton-contained': { gap: t.spacing['1'] },
+          '&.MuiButton-outlined': { gap: t.spacing['2'] },
+          // Link Button: one size, hugging its label. A compound selector, because MUI applies the
+          // size overrides (sizeSmall …) after the variant ones and they would otherwise win.
+          '&.MuiButton-text': {
+            minHeight: b.text.height,
+            padding: `0 ${b.text['padding-x']}`,
+            gap: '6px',
+            fontSize: t['font-size'].md,
+            [iconSlot]: { fontSize: '24px' },
+          },
+          // Icon-only buttons (no text child): square, the icon 20px at every size
+          '&.ips-button--icon-only': { [iconSlot]: { fontSize: '20px' } },
+          '&.ips-button--icon-only.MuiButton-sizeSmall': iconOnly(sizes.small),
+          '&.ips-button--icon-only.MuiButton-sizeMedium': iconOnly(sizes.medium),
+          '&.ips-button--icon-only.MuiButton-sizeLarge': iconOnly(sizes.large),
         },
-        sizeSmall: size(b.small),
-        sizeMedium: size(b.medium),
-        sizeLarge: size(b.large),
+        sizeSmall: size(sizes.small),
+        sizeMedium: size(sizes.medium),
+        sizeLarge: size(sizes.large),
 
         // ---- Primary (contained) ----
         contained: {
@@ -66,9 +117,9 @@ export function buttonOverrides(t: IpsTokens): Components<Theme> {
         // ---- Secondary (outlined) ----
         outlined: {
           borderWidth: b['border-width'],
-          '&.MuiButton-sizeSmall': outlinedSize(b.small),
-          '&.MuiButton-sizeMedium': outlinedSize(b.medium),
-          '&.MuiButton-sizeLarge': outlinedSize(b.large),
+          '&.MuiButton-sizeSmall': outlinedSize(sizes.small),
+          '&.MuiButton-sizeMedium': outlinedSize(sizes.medium),
+          '&.MuiButton-sizeLarge': outlinedSize(sizes.large),
           '&.Mui-disabled': { borderColor: b.secondary['border-disabled'], color: b.secondary['color-disabled'] },
         },
         outlinedPrimary: outlinedColors(b),
@@ -82,8 +133,6 @@ export function buttonOverrides(t: IpsTokens): Components<Theme> {
 
         // ---- Text ----
         text: {
-          minHeight: b.text.height,
-          padding: `0 ${b.text['padding-x']}`,
           '&.Mui-disabled': { color: b.text['color-disabled'] },
         },
         textPrimary: textColors(b),

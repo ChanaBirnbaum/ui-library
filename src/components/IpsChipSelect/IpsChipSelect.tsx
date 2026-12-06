@@ -25,6 +25,7 @@ import { thinScrollbarSx } from '../../utils/scrollbarSx';
 import { joinedFieldSx, popupSurfaceSx } from '../../utils/popupSurface';
 import { ChipOverflowToggle } from '../internal/ChipOverflowToggle';
 import type { IpsChipSelectProps } from './IpsChipSelect.types';
+import { FIELD_LABEL_CLASS, FIELD_LABEL_SX } from '../internal/fieldLabel';
 
 // Sentinel value for the injected "Select All" menu item. Kept out of the
 // public value array at all times - it never reaches onChange/consumers.
@@ -352,7 +353,8 @@ export const IpsChipSelect = forwardRef<HTMLSelectElement, IpsChipSelectProps>(
             id={labelId}
             htmlFor={inputId}
             required={required}
-            sx={{ display: 'block', mb: '3px', fontSize: '12px', lineHeight: 1 }}
+            className={FIELD_LABEL_CLASS}
+            sx={FIELD_LABEL_SX}
           >
             {label}
           </FormLabel>

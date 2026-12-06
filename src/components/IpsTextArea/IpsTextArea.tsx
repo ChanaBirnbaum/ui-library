@@ -3,11 +3,13 @@ import TextField from '@mui/material/TextField';
 import FormLabel from '@mui/material/FormLabel';
 import Box from '@mui/material/Box';
 import type { IpsTextAreaProps } from './IpsTextArea.types';
+import { FIELD_LABEL_CLASS, FIELD_LABEL_SX } from '../internal/fieldLabel';
 
+// Figma Design System › TextArea › Error "Help text" icon (24px), coloured by the helper text.
 const AlertCircleIcon = () => (
   <svg
-    width="16"
-    height="16"
+    width="24"
+    height="24"
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
@@ -57,7 +59,7 @@ export const IpsTextArea = forwardRef<HTMLTextAreaElement, IpsTextAreaProps>(
       if (onChange) onChange(e as any);
     };
 
-    const counter = maxLength ? `${currentValue.length} / ${maxLength}` : null;
+    const counter = maxLength ? `${currentValue.length}/${maxLength}` : null;
 
     const helperNode = helperText || counter ? (
       <Box
@@ -69,7 +71,8 @@ export const IpsTextArea = forwardRef<HTMLTextAreaElement, IpsTextAreaProps>(
           {helperText}
         </Box>
         {counter ? (
-          <Box component="span" sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
+          // Colour from the theme (MuiTextField › .ips-textarea-counter); text.secondary without it.
+          <Box component="span" className="ips-textarea-counter" sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
             {counter}
           </Box>
         ) : null}
@@ -77,12 +80,13 @@ export const IpsTextArea = forwardRef<HTMLTextAreaElement, IpsTextAreaProps>(
     ) : undefined;
 
     return (
-      <Box className={className} sx={wide ? { width: '576px' } : undefined}>
+      <Box className={className} sx={wide ? { width: '584px' } : undefined}>
         {label != null && (
           <FormLabel
             htmlFor={inputId}
             required={required}
-            sx={{ display: 'block', mb: '3px', fontSize: '12px', lineHeight: 1 }}
+            className={FIELD_LABEL_CLASS}
+            sx={FIELD_LABEL_SX}
           >
             {label}
           </FormLabel>
@@ -98,7 +102,7 @@ export const IpsTextArea = forwardRef<HTMLTextAreaElement, IpsTextAreaProps>(
           defaultValue={defaultValue}
           slotProps={{ input: { ref: ref as any } }}
           className="ips-textarea"
-          sx={wide ? { width: '576px' } : undefined}
+          sx={wide ? { width: '584px' } : undefined}
           helperText={helperNode}
           onChange={handleChange}
         />

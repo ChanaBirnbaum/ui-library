@@ -18,8 +18,8 @@ test('calls onChange when typing', () => {
 
 test('shows maxLength counter and updates', () => {
   render(<IpsTextArea label="Comment" maxLength={5} defaultValue="hi" />);
-  expect(screen.getByText('2 / 5')).toBeInTheDocument();
+  expect(screen.getByText('2/5')).toBeInTheDocument();
   const textarea = screen.getByRole('textbox');
   fireEvent.change(textarea, { target: { value: 'hello' } });
-  expect(screen.getByText('5 / 5')).toBeInTheDocument();
+  expect(screen.getByText('5/5')).toBeInTheDocument();
 });

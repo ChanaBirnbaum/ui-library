@@ -91,7 +91,7 @@ export function createIpsTheme(mode: 'light' | 'dark'): Theme {
 
     components: {
       ...buttonOverrides(t),
-      ...fieldOverrides(t),
+      ...fieldOverrides(t, mode),
       ...selectionOverrides(t),
       ...navigationOverrides(t),
       ...dataOverrides(t),

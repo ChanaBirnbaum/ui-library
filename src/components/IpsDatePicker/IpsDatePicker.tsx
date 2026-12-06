@@ -9,6 +9,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { he } from 'date-fns/locale'
 import { heLocaleText } from '../../utils/pickerLocale'
 import type { IpsDatePickerProps } from './IpsDatePicker.types'
+import { FIELD_LABEL_CLASS, FIELD_LABEL_SX } from '../internal/fieldLabel'
 
 /**
  * MUI X v8 renders its own PickersTextField (MuiPickersOutlinedInput-*), so the
@@ -117,7 +118,8 @@ export const IpsDatePicker = forwardRef<HTMLDivElement, IpsDatePickerProps>(
           <FormLabel
             htmlFor={inputId}
             required={required}
-            sx={{ display: 'block', mb: '3px', fontSize: '12px', lineHeight: 1 }}
+            className={FIELD_LABEL_CLASS}
+            sx={FIELD_LABEL_SX}
           >
             {label}
           </FormLabel>
