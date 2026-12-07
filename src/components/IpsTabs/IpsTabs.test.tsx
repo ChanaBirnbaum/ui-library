@@ -285,4 +285,18 @@ describe('IpsTabs', () => {
     wrap(<IpsTabs tabs={TABS} value="one" sx={{ mt: 2 }} />)
     expect(document.querySelector('.ips-tabs')).toBeInTheDocument()
   })
+  // ── Figma: bold width reserved ─────────────────────────────────────────────
+
+  it('wraps a text label with its bold copy in data-label, so hover does not shift the tabs', () => {
+    wrap(<IpsTabs tabs={[{ value: 'a', label: 'שם טאב', badge: 2 }]} value="a" />)
+    const text = screen.getByText('שם טאב')
+    expect(text).toHaveClass('ips-tab-text')
+    expect(text).toHaveAttribute('data-label', 'שם טאב')
+    expect(screen.getByRole('tab', { name: /שם טאב/ })).toBeInTheDocument()
+  })
+
+  it('leaves a node label as is', () => {
+    wrap(<IpsTabs tabs={[{ value: 'a', label: <b>Node</b> }]} value="a" />)
+    expect(document.querySelector('.ips-tab-text')).not.toBeInTheDocument()
+  })
 })

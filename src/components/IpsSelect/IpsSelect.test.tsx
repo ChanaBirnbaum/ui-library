@@ -132,4 +132,25 @@ describe('IpsSelect', () => {
     await userEvent.click(screen.getByText('Room 3'));
     expect(onChange).toHaveBeenCalledWith(21);
   });
+
+  // ── Figma "Filterable Dropdown" ──────────────────────────────────────────
+  test('the label sits above the field and names it; required adds the asterisk', () => {
+    renderComponent({ label: 'סוג', required: true });
+    expect(screen.getByRole('combobox', { name: /סוג/ })).toBeInTheDocument();
+    expect(document.querySelector('.ips-field-label .MuiFormLabel-asterisk')).toBeInTheDocument();
+    expect(document.querySelector('fieldset legend span')?.textContent ?? '').not.toContain('סוג');
+  });
+
+  test('toolbar size: the label is inside the field and still names it', () => {
+    renderComponent({ label: 'סוג:', size: 'toolbar' });
+    expect(document.querySelector('.ips-select--toolbar .ips-select-inline-label')).toHaveTextContent('סוג:');
+    expect(document.querySelector('.ips-field-label')).toBeNull();
+    expect(screen.getByRole('combobox', { name: /סוג:/ })).toBeInTheDocument();
+  });
+
+  test('placeholder shows while empty; error help text carries the alert icon', () => {
+    renderComponent({ placeholder: 'בחירה', error: true, helperText: 'שדה חובה' });
+    expect(screen.getByText('בחירה')).toHaveClass('ips-select-placeholder');
+    expect(screen.getByText('שדה חובה').closest('.MuiFormHelperText-root')?.querySelector('svg')).toBeInTheDocument();
+  });
 });

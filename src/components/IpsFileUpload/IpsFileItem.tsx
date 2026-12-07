@@ -6,13 +6,14 @@ import Tooltip from '@mui/material/Tooltip'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import CircularProgress from '@mui/material/CircularProgress'
 import { useTheme } from '@mui/material/styles'
 import ImageIcon from '@mui/icons-material/Image'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import DeleteIcon from '@mui/icons-material/Delete'
 import CloseIcon from '@mui/icons-material/Close'
+import { AlertCircleIcon } from '../internal/AlertCircleIcon'
+import { CheckCircleIcon, EyeIcon, TrashIcon } from './icons'
 
 import type { IpsFileItemProps } from './IpsFileUpload.types'
 
@@ -39,8 +40,22 @@ function getPreviewType(file: File): PreviewType {
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export function IpsFileItem({ file, hasError = false, errorMessage, onDelete }: IpsFileItemProps) {
+/**
+ * Figma Design System › "Files Upload-Added File" (node 0:12643): a 40px row, 1px gray-1 border, 4px corners,
+ * 8px / 16px padding, 8px gaps, 16px text. Status icon at the start (spinner / green check / red alert),
+ * preview and delete at the end (24px, 4px apart). Failed: red text and border on a light red background.
+ * Kept from before (not in Figma): the file-type icon, the size and the error message under the name.
+ */
+export function IpsFileItem({ file, status, hasError = false, errorMessage, onDelete }: IpsFileItemProps) {
   const theme = useTheme()
+  const t = theme.custom?.tokens
+  const resolvedStatus = status ?? (hasError ? 'error' : 'ready')
+  const isError = resolvedStatus === 'error'
+  const errorColor = t?.field.color['border-error'] ?? theme.palette.error.main
+  const errorBg = t?.palette.feedback['red-subtle'] ?? theme.palette.error.light
+  const successColor = t?.palette.feedback['green-base'] ?? theme.palette.success.main
+  const borderColor = t?.palette.neutral['gray-1'] ?? theme.palette.divider
+  const statusLabel = resolvedStatus === 'uploading' ? 'מעלה' : isError ? 'שגיאה' : 'מוכן להעלאה'
   const [previewUrl,  setPreviewUrl]  = useState<string | null>(null)
   const [previewType, setPreviewType] = useState<PreviewType>('none')
 
@@ -73,25 +88,34 @@ export function IpsFileItem({ file, hasError = false, errorMessage, onDelete }: 
   return (
     <>
       <Box
-        className="ips-file-item"
+        className={`ips-file-item ips-file-item--${resolvedStatus}`}
         sx={{
           display: 'flex',
           alignItems: 'center',
           gap: 1,
-          px: 1.5,
-          py: 0.75,
-          borderRadius: 1,
-          bgcolor: hasError
-            ? theme.palette.error.light
-            : theme.palette.grey[50],
-          border: `1px solid ${hasError ? theme.palette.error.main : theme.palette.divider}`,
-          '&:hover': {
-            bgcolor: hasError
-              ? theme.palette.error.light
-              : theme.palette.grey[100],
-          },
+          minHeight: 40,
+          boxSizing: 'border-box',
+          px: 2,
+          py: 1,
+          borderRadius: t?.radius.sm ?? '4px',
+          border: `1px solid ${isError ? errorColor : borderColor}`,
+          bgcolor: isError ? errorBg : 'background.paper',
+          minWidth: 0,
         }}
       >
+        {/* Status: spinner while uploading, green check when ready, red alert on error */}
+        <Box
+          className="ips-file-item-status"
+          role="img"
+          aria-label={statusLabel}
+          sx={{ flexShrink: 0, width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: isError ? errorColor : resolvedStatus === 'ready' ? successColor : 'text.primary' }}
+        >
+          {resolvedStatus === 'uploading' && <CircularProgress size={20} thickness={3} color="inherit" />}
+          {resolvedStatus === 'ready' && <CheckCircleIcon />}
+          {isError && <AlertCircleIcon />}
+        </Box>
+
         {/* File type icon */}
         <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
           {getFileIcon(file)}
@@ -100,15 +124,14 @@ export function IpsFileItem({ file, hasError = false, errorMessage, onDelete }: 
         {/* Name + error */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
-            variant="body2"
             noWrap
             title={file.name}
-            sx={{ color: hasError ? 'error.dark' : 'text.primary' }}
+            sx={{ fontSize: t?.['font-size'].md ?? '1rem', lineHeight: 1.25, color: isError ? errorColor : 'text.primary' }}
           >
             {file.name}
           </Typography>
-          {hasError && errorMessage && (
-            <Typography variant="caption" color="error.dark">
+          {isError && errorMessage && (
+            <Typography sx={{ fontSize: t?.['font-size'].base ?? '0.875rem', lineHeight: 1.25, color: errorColor, overflowWrap: 'anywhere' }}>
               {errorMessage}
             </Typography>
           )}
@@ -117,34 +140,32 @@ export function IpsFileItem({ file, hasError = false, errorMessage, onDelete }: 
         {/* File size */}
         <Typography
           variant="caption"
-          color="text.secondary"
-          sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+          sx={{ flexShrink: 0, whiteSpace: 'nowrap', color: isError ? errorColor : t?.palette.neutral['gray-1'] ?? 'text.secondary' }}
         >
           {formatSize(file.size)}
         </Typography>
 
-        {/* Preview button */}
-        <Tooltip title="תצוגה מקדימה" placement="top">
-          <span>
-            <IconButton size="small" onClick={handlePreview} aria-label="תצוגה מקדימה">
-              <VisibilityIcon fontSize="small" />
+        {/* Preview and delete: 24px icons, 4px apart */}
+        <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0, color: isError ? errorColor : 'text.primary' }}>
+          <Tooltip title="תצוגה מקדימה" placement="top">
+            <IconButton size="small" onClick={handlePreview} aria-label="תצוגה מקדימה" sx={{ p: 0, color: 'inherit' }}>
+              <EyeIcon />
             </IconButton>
-          </span>
-        </Tooltip>
-
-        {/* Delete button */}
-        <Tooltip title="מחק" placement="top">
-          <span>
+          </Tooltip>
+          <Tooltip title="מחק" placement="top">
+            <span style={{ display: 'inline-flex' }}>
             <IconButton
               size="small"
               onClick={() => onDelete(file)}
               aria-label="מחק קובץ"
-              sx={{ color: 'error.main' }}
+              disabled={resolvedStatus === 'uploading'}
+              sx={{ p: 0, color: 'inherit' }}
             >
-              <DeleteIcon fontSize="small" />
+              <TrashIcon />
             </IconButton>
-          </span>
-        </Tooltip>
+            </span>
+          </Tooltip>
+        </Box>
       </Box>
 
       {/* Preview Dialog */}

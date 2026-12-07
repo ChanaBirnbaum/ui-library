@@ -27,3 +27,17 @@ export const LabelStart: Story = {
   },
 };
 
+
+/** Figma "Toggle" (node 0:12570): the label follows the state. */
+const YesNoToggle = (args: IpsSwitchProps) => {
+  const [on, setOn] = React.useState(true);
+  return (
+    <div dir="rtl">
+      <IpsSwitch {...args} checked={on} onChange={(e) => setOn(e.target.checked)} label={on ? 'כן' : 'לא'} labelPlacement="start" />
+    </div>
+  );
+};
+
+export const FigmaYesNo: Story = {
+  render: (args) => <YesNoToggle {...args} />,
+};

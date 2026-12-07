@@ -53,7 +53,7 @@ describe('IpsFileUpload', () => {
 
     rerender(
       <ThemeProvider theme={muiTheme}>
-        <IpsFileUpload sviva="dev" system="test-site" separatorLabel="או" />
+        <IpsFileUpload sviva="dev" system="test-site" separatorLabel="או" camera />
       </ThemeProvider>
     )
     const hint = container.querySelector('.ips-drop-zone-hint')!
@@ -127,6 +127,48 @@ describe('IpsFileUpload', () => {
     expect(container.querySelector('.ips-file-item')).not.toBeInTheDocument()
   })
 
+  test('10. the whole drop zone opens the file picker (click, Enter); the extra buttons do not', () => {
+    const { container } = renderComponent({ camera: true })
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const click = jest.spyOn(input, 'click').mockImplementation(() => {})
+    fireEvent.click(container.querySelector('.ips-drop-zone')!)
+    expect(click).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'לחץ כאן כדי להעלות קבצים' }), { key: 'Enter' })
+    expect(click).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByText('מצלמה'))
+    expect(click).toHaveBeenCalledTimes(2)
+  })
+
+  test('11. hint: built from accept and maxFileSizeMB, replaced by the hint prop, hidden by null', () => {
+    const { rerender } = renderComponent({ accept: ['.pdf', 'image/jpeg', 'image/png'], maxFileSizeMB: 5 })
+    expect(screen.getByText('PDF, JPEG או PNG, עד 5MB')).toBeInTheDocument()
+    rerender(<ThemeProvider theme={muiTheme}><IpsFileUpload sviva="dev" system="test-site" hint="רק חשבוניות" /></ThemeProvider>)
+    expect(screen.getByText('רק חשבוניות')).toBeInTheDocument()
+    rerender(<ThemeProvider theme={muiTheme}><IpsFileUpload sviva="dev" system="test-site" hint={null} /></ThemeProvider>)
+    expect(document.querySelector('.ips-drop-zone-subhint')).toBeNull()
+  })
+
+  test('12. an added file shows the green check; an oversized one the error state', () => {
+    const { container } = renderComponent({ maxFileSizeMB: 1 })
+    addFilesViaInput(container, [makeFile('ok.pdf', 1024), makeFile('big.pdf', 5 * 1024 * 1024)])
+    expect(container.querySelectorAll('.ips-file-item--ready')).toHaveLength(1)
+    expect(container.querySelectorAll('.ips-file-item--error')).toHaveLength(1)
+    expect(screen.getByRole('img', { name: 'מוכן להעלאה' })).toBeInTheDocument()
+  })
+
+  test('13. a failed upload turns that file red and still allows another try', async () => {
+    ;(global.fetch as jest.Mock).mockResolvedValue({ ok: false, statusText: 'Server Error' })
+    const onSaveError = jest.fn()
+    const { container } = renderComponent({ onSaveError })
+    addFilesViaInput(container, [makeFile('doc.pdf', 1024)])
+    const saveBtn = screen.getByText('שמור קבצים').closest('button')!
+    await act(async () => { fireEvent.click(saveBtn) })
+    await waitFor(() => expect(onSaveError).toHaveBeenCalled())
+    expect(container.querySelector('.ips-file-item--error')).toBeInTheDocument()
+    expect(screen.getByText('ההעלאה נכשלה')).toBeInTheDocument()
+    expect(saveBtn).not.toBeDisabled()
+  })
+
   test('9. onSaveSuccess called with UploadResult[]', async () => {
     const onSaveSuccess = jest.fn()
     const { container } = renderComponent({ maxFileSizeMB: 10, onSaveSuccess })
@@ -141,6 +183,8 @@ describe('IpsFileUpload', () => {
         { name: 'doc.pdf', path: '/sites/test/file.pdf' },
       ])
     })
+    // As before: the list clears after a successful save
+    expect(container.querySelector('.ips-file-item')).not.toBeInTheDocument()
   })
 
 })

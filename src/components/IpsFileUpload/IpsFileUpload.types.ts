@@ -1,3 +1,4 @@
+import type React from 'react'
 import type { SxProps, Theme } from '@mui/material'
 
 // ─── Upload result returned after successful SharePoint upload ────────────────
@@ -50,6 +51,11 @@ export interface IpsFileUploadProps {
    */
   separatorLabel?: string
   /**
+   * The gray line under "לחץ כאן כדי להעלות קבצים" (Figma: "PDF, JPEG or PNG Less than 5MB").
+   * Default: built from `accept` and `maxFileSizeMB`, e.g. "PDF, JPEG או PNG, עד 10MB". null hides it
+   */
+  hint?: React.ReactNode
+  /**
    * The order of the actions bar under the drop zone (DOM order, so also the keyboard order).
    * 'save-first' (default): save, then clear all. 'clear-first': clear all, then save
    */
@@ -60,8 +66,16 @@ export type FileUploadActionsOrder = 'save-first' | 'clear-first'
 
 // ─── Single file row ──────────────────────────────────────────────────────────
 
+/**
+ * A file's state in the list (Figma "Files Upload-Added File"):
+ * ready - added and valid (green check), uploading - being saved (spinner), error - too big or failed to upload (red)
+ */
+export type FileStatus = 'ready' | 'uploading' | 'error'
+
 export interface IpsFileItemProps {
   file: File
+  /** Default: 'error' when hasError, otherwise 'ready' */
+  status?: FileStatus
   hasError?: boolean
   errorMessage?: string
   onDelete: (file: File) => void
@@ -71,6 +85,9 @@ export interface IpsFileItemProps {
 
 export interface IpsDropZoneProps {
   onFilesAdded: (files: File[]) => void
+  /** The gray line under the title. Default: built from accept and maxFileSizeMB; null hides it */
+  hint?: React.ReactNode
+  maxFileSizeMB?: number
   /** A short line between the drop text and the buttons. Not shown by default */
   separatorLabel?: string
   camera?: boolean
@@ -86,6 +103,7 @@ export interface IpsDropZoneProps {
 
 export interface FileWithMeta {
   file: File
+  status: FileStatus
   hasError: boolean
   errorMessage?: string
 }
