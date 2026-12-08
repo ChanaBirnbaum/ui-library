@@ -49,6 +49,10 @@ export type IpsTabsProps = Omit<TabsProps, 'value' | 'onChange' | 'children'> & 
   /** Fired on tab activation with (value, tab). Navigation logic lives in the consumer. */
   onTabChange?: (value: string | number, tab: IpsTabItem) => void
   orientation?: 'horizontal' | 'vertical'
+  /**
+   * Default 'scrollable': the bar scrolls inside a narrow container instead of overflowing it.
+   * With `centered` (and no variant) the default is 'standard', since MUI centers only that variant.
+   */
   variant?: 'standard' | 'scrollable' | 'fullWidth'
   scrollButtons?: 'auto' | boolean
   centered?: boolean

@@ -59,7 +59,7 @@ export const IpsTabs = forwardRef<HTMLDivElement, IpsTabsProps>(function IpsTabs
     value,
     onTabChange,
     orientation = 'horizontal',
-    variant = 'standard',
+    variant: variantProp,
     scrollButtons = 'auto',
     centered = false,
     renderPanels = false,
@@ -70,6 +70,9 @@ export const IpsTabs = forwardRef<HTMLDivElement, IpsTabsProps>(function IpsTabs
     sx,
     ...rest
   } = props
+
+  // Responsive by default: scroll in a narrow container. MUI centers only the standard variant.
+  const variant = variantProp ?? (centered ? 'standard' : 'scrollable')
 
   const rootClass = ['ips-tabs', className].filter(Boolean).join(' ')
 

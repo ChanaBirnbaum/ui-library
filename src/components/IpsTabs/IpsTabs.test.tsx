@@ -269,6 +269,15 @@ describe('IpsTabs', () => {
 
   // ── variant ───────────────────────────────────────────────────────────────
 
+  it('is scrollable by default, and standard when centered', () => {
+    const { unmount } = wrap(<IpsTabs tabs={TABS} value="one" />)
+    expect(document.querySelector('.MuiTabs-scroller')).toHaveClass('MuiTabs-scrollableX')
+    unmount()
+    wrap(<IpsTabs tabs={TABS} value="one" centered />)
+    expect(document.querySelector('.MuiTabs-scroller')).toHaveClass('MuiTabs-fixed')
+    expect(document.querySelector('.MuiTabs-list')).toHaveClass('MuiTabs-centered')
+  })
+
   it('does not crash with variant="scrollable"', () => {
     wrap(<IpsTabs tabs={TABS} value="one" variant="scrollable" />)
     expect(document.querySelector('.ips-tabs')).toBeInTheDocument()

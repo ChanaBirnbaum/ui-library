@@ -1436,14 +1436,14 @@ const tabs: IpsTabItem[] = [
 | `value` | `string \| number` | הטאב הפעיל — controlled, באחריות הצרכן (חובה) |
 | `onTabChange` | `(value, tab) => void` | מדווח על כוונת שינוי — הצרכן מחליט אם לעדכן `value` |
 | `orientation` | `'horizontal' \| 'vertical'` | כיוון הבר |
-| `variant` | `'standard' \| 'scrollable' \| 'fullWidth'` | וריאנט של MUI Tabs |
+| `variant` | `'standard' \| 'scrollable' \| 'fullWidth'` | וריאנט של MUI Tabs. ברירת מחדל: `'scrollable'` (או `'standard'` עם `centered`) |
 | `centered` | `boolean` | מרכז את הטאבים (standard + horizontal בלבד) |
 | `renderPanels` | `boolean` | רינדור אלמנטי `role="tabpanel"` מובנים מתוך `tab.content` |
 | `keepMounted` | `boolean` | משאיר את כל ה-panels מורכבים, מסתיר את הלא-פעילים |
 
 **עיצוב (Figma "Tabs"):** גובה 44px, ריפוד 8/16, טקסט 16px בצבע `#00033D`. ב-hover ובטאב הנבחר הטקסט בולד (600), ולטאב הנבחר יש אינדיקטור 3px בצבע `#006AFF`. הערכים מגיעים מטוקני `tabs.*` דרך ה-theme. רוחב הבולד שמור מראש, כך שה-hover לא מזיז את הטאבים השכנים. זה עובד כש-`label` הוא טקסט; עם `renderTabLabel` או label שהוא node, הרוחב באחריות הצרכן.
 
-**רספונסיביות:** במכל צר, השתמשו ב-`variant="scrollable"` (הבר נגלל עם חיצים) או ב-`variant="fullWidth"` (הטאבים חולקים את הרוחב). עם `standard` הטאבים עלולים לחרוג מהמכל.
+**רספונסיביות:** ברירת המחדל היא `variant="scrollable"`: במכל צר הבר נגלל עם חיצים ולא חורג מהמכל. `fullWidth` מחלק את הרוחב בין הטאבים. עם `centered` ובלי `variant`, ברירת המחדל היא `standard`, כי MUI ממרכז רק אותו. עם `standard` הטאבים עלולים לחרוג מהמכל.
 
 ---
 

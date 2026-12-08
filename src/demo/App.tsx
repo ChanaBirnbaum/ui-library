@@ -1886,7 +1886,7 @@ function IpsTabsPanel() {
   const [centered, setCentered] = useState(false)
   const [renderPanels, setRenderPanels] = useState(true)
   const [keepMounted, setKeepMounted] = useState(false)
-  const [variant, setVariant] = useState<'standard' | 'scrollable' | 'fullWidth'>('standard')
+  const [variant, setVariant] = useState<'standard' | 'scrollable' | 'fullWidth'>('scrollable')
 
   const [tab1Disabled, setTab1Disabled] = useState(false)
   const [tab2Error, setTab2Error] = useState(false)
@@ -2004,14 +2004,13 @@ function IpsTabsPanel() {
 
       <SectionTitle>Figma — RTL, responsive (drag the corner)</SectionTitle>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Hover makes a tab bold without moving its neighbours. variant="scrollable" keeps the bar inside a narrow container.
+        Hover makes a tab bold without moving its neighbours. The default variant (scrollable) keeps the bar inside a narrow container.
       </Typography>
       <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'hidden', width: 420, minWidth: 160, maxWidth: '100%', border: 1, borderColor: 'divider', borderRadius: 1 }}>
         <IpsTabs
           tabs={figmaTabs}
           value={figmaValue}
           onTabChange={(v) => setFigmaValue(v)}
-          variant="scrollable"
           idPrefix="figma-tabs"
         />
       </Box>
