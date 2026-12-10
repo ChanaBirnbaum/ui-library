@@ -8,6 +8,7 @@ import Divider from '@mui/material/Divider'
 import SvgIcon from '@mui/material/SvgIcon'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
+import { ipsScrollbarSx } from '../../utils/scrollbarSx'
 import type { IpsDrawerProps, IpsDrawerCloseReason, IpsDrawerRenderContext } from './IpsDrawer.types'
 
 // ── Inline close icon ─────────────────────────────────────────────────────────
@@ -231,12 +232,13 @@ export const IpsDrawer = forwardRef<HTMLDivElement, IpsDrawerProps>(function Ips
       <Box
         id={contentId}
         className="ips-drawer-content"
-        sx={{
+        sx={(theme) => ({
           flex: 1,
           overflowY: 'auto',
           overflowX: 'hidden',
           p: 2,
-        }}
+          ...ipsScrollbarSx(theme),
+        })}
       >
         {children}
       </Box>

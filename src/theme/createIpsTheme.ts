@@ -7,6 +7,7 @@ import { fieldOverrides } from './components/fields'
 import { selectionOverrides } from './components/selection'
 import { navigationOverrides } from './components/navigation'
 import { dataOverrides } from './components/data'
+import { scrollbarOverrides } from './components/scrollbars'
 
 /**
  * Creates the IPS MUI v7 theme for one colour mode.
@@ -95,6 +96,7 @@ export function createIpsTheme(mode: 'light' | 'dark'): Theme {
       ...selectionOverrides(t),
       ...navigationOverrides(t),
       ...dataOverrides(t),
+      ...scrollbarOverrides(),
     },
   })
 }

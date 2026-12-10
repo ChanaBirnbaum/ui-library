@@ -9,6 +9,15 @@ import type { Table, RowData } from '@tanstack/react-table'
 import { TruncatedText } from './TruncatedText'
 import { shouldClip, clipSx, clipWidthFor } from './cellOverflow'
 import type { CellOverflow } from '../IpsDataTable.types'
+import type { Theme } from '@mui/material/styles'
+import { tokensOf } from '../../../theme/tokens'
+
+/**
+ * Header background. Figma's #E0EBFF ("Light Blue_3") has no token of its own;
+ * palette.secondary.75 (#e0edfb) is the closest. Shared with the scrollbar
+ * area beside the header and the title of a nested table.
+ */
+export const headerBg = (theme: Theme) => tokensOf(theme).palette.secondary['75']
 
 export interface TableHeaderProps<T extends RowData> {
   table: Table<T>
@@ -62,7 +71,7 @@ export function TableHeader<T extends RowData>({
                   fontWeight: 700,
                   fontSize: '0.8rem',
                   color: 'text.primary',
-                  backgroundColor: '#F0F6FD',
+                  backgroundColor: headerBg,
                   userSelect: 'none',
                   ...cellSx,
                   // After cellSx: header labels must never wrap.

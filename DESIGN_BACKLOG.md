@@ -44,6 +44,14 @@
 | `button.gap` | 8px | ‏Primary ‏4px, ‏Secondary ‏8px, ‏Link ‏6px |
 | `button.small` radius | 8px | 6px |
 
+### טבלה (IpsDataTable)
+מקום השימוש: `headerBg()` ב-[TableHeader.tsx](src/components/IpsDataTable/components/TableHeader.tsx), [TableBody.tsx](src/components/IpsDataTable/components/TableBody.tsx), [ExpandedRow.tsx](src/components/IpsDataTable/components/ExpandedRow.tsx).
+
+| צבע בפיגמה | בשימוש היום (הכי קרוב) | הערה |
+|---|---|---|
+| `#E0EBFF` ‏("Light Blue_3_Secondery"): רקע כותרת הטבלה ושורת הכותרת של טבלה פנימית | `palette.secondary.75` ‏(`#e0edfb`) | ה-token ‏`table.color.header-bg` ‏(`#f7fafc`) לא תואם לפיגמה. כדאי לעדכן אותו ל-`#E0EBFF` |
+| `#F6F9FC` ‏("Light Blue_2_Secondery"): שורה פתוחה, הרקע סביב טבלה פנימית, שורת כותרות העמודות בטבלה פנימית | `palette.secondary.25` / `table.color.header-bg` ‏(`#f7fafc`) | כדאי להוסיף token, למשל `table.color.row-open-bg` |
+
 ---
 
 ## 2. תיקונים בקובץ הפיגמה
@@ -122,8 +130,7 @@
 - `src/components/IpsAccordion/IpsAccordion.tsx`: חסר `import React` (שגיאת TS2686), ולכן הבדיקות לא רצות.
 - `src/components/IpsCarousel`: הבדיקה "prefers-reduced-motion disables auto-play" נכשלת.
 - `src/components/IpsRichTextEditor`: הבדיקה "calls setContent when controlled value differs from editor HTML" נכשלת.
-- `src/demo/App.tsx:62`: הערת `eslint-disable` מיותרת (אזהרה).
-- Jest מריץ גם את הבדיקות שבתיקייה `dist/`, כלומר עותקים ישנים, ולכן חלק מהבדיקות רצות פעמיים. כדאי להוסיף `dist` ל-`testPathIgnorePatterns`.
+- `src/demo/App.tsx:62`: הערת `eslint-disable` מיותרת (אזהרה).- Jest מריץ גם את הבדיקות שבתיקייה `dist/`, כלומר עותקים ישנים, ולכן חלק מהבדיקות רצות פעמיים. כדאי להוסיף `dist` ל-`testPathIgnorePatterns`.
 
 ---
 

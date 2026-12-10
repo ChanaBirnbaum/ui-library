@@ -8,6 +8,8 @@ import type { VirtualItem } from '@tanstack/react-virtual'
 import { DataCell } from './DataCell'
 import { ActionCell } from './ActionCell'
 import type { ActionDef, EditingState, CellOverflow } from '../IpsDataTable.types'
+import type { Theme } from '@mui/material/styles'
+import { tokensOf } from '../../../theme/tokens'
 
 export interface TableBodyProps<T extends RowData> {
   table: Table<T>
@@ -109,7 +111,10 @@ export function TableBody<T extends RowData>({
           backgroundColor: variant === 'striped' && !isEven ? 'grey.50' : undefined,
           '&:hover': { backgroundColor: 'grey.100' },
           cursor: onRowClick ? 'pointer' : undefined,
-          ...(isExpanded ? { backgroundColor: '#EFF6FF' } : {}),
+          // Figma's open row is #F6F9FC; palette.secondary.25 (#f7fafc) is the closest token.
+          ...(isExpanded
+            ? { backgroundColor: (theme: Theme) => tokensOf(theme).palette.secondary['25'] }
+            : {}),
           ...(isEditing
             ? { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: '-2px' }
             : {}),
@@ -132,7 +137,13 @@ export function TableBody<T extends RowData>({
                     <MuiTableCell
                       key={cell.id}
                       // maxWidth pins the column under a fixed table layout.
-                      sx={{ width: controlWidth, maxWidth: controlWidth, p: 0.5 }}
+                      // The expand cell is Figma's 48px "Row Controls": 12px
+                      // either side of the 24px chevron.
+                      sx={{
+                        width: controlWidth,
+                        maxWidth: controlWidth,
+                        ...(colId === '_expand' ? { px: 1.5, py: 0.5 } : { p: 0.5 }),
+                      }}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </MuiTableCell>

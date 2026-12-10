@@ -99,7 +99,6 @@ export interface IpsDataTableProps<T extends RowData> {
   filtering?: boolean | FilterConfig
   isLoading?: boolean
   emptyState?: ReactNode
-  stickyHeader?: boolean
   variant?: 'default' | 'bordered' | 'striped'
   size?: 'sm' | 'md' | 'lg'
   sx?: SxProps<Theme>
@@ -120,8 +119,8 @@ export interface IpsDataTableProps<T extends RowData> {
   cellOverflow?: CellOverflow
   /**
    * Cap the total height of the table (header + scrolling body + pagination
-   * bar) and scroll the body inside it; the sticky header turns on
-   * automatically. Not required for a fixed-height layout — the component
+   * bar) and scroll the body inside it; the header is always sticky, so only
+   * the rows scroll. Not required for a fixed-height layout — the component
    * already fills the height it is given (via `sx={{ height }}` or a
    * fixed-height parent) and scrolls the body instead of overflowing.
    */

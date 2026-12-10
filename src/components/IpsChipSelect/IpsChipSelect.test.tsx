@@ -452,7 +452,7 @@ describe('IpsChipSelect', () => {
       return Array.from(document.styleSheets)
         .flatMap((sheet) => Array.from(sheet.cssRules))
         .map((rule) => rule.cssText)
-        .filter((text) => own.some((c) => text.startsWith(`.${c}`)))
+        .filter((text) => own.some((c) => text.includes(`.${c}`)))
         .join('\n');
     };
 
@@ -515,16 +515,16 @@ describe('IpsChipSelect', () => {
       );
     });
 
-    it('should give the menu a thin, light-grey scrollbar', async () => {
+    it('should give the menu the IPS scrollbar (thin, grey-400 thumb)', async () => {
       renderComponent();
       await userEvent.click(screen.getByRole('combobox'));
 
       const css = rulesFor(paper());
       expect(css).toMatch(/scrollbar-width:\s*thin/);
-      expect(css).toMatch(/::-webkit-scrollbar\s*\{[^}]*width:\s*6px/);
+      expect(css).toMatch(/::-webkit-scrollbar\s*\{[^}]*width:\s*8px/);
       expect(css).toMatch(
         new RegExp(
-          `::-webkit-scrollbar-thumb\\s*\\{[^}]*${theme.palette.grey[300]}`,
+          `::-webkit-scrollbar-thumb\\s*\\{[^}]*${theme.palette.grey[400]}`,
           'i'
         )
       );

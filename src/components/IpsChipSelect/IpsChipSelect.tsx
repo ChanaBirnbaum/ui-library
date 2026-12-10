@@ -21,7 +21,7 @@ import type { MenuProps } from '@mui/material/Menu';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { mergeSlotProps, toSxArray } from '../../utils/slotUtils';
 import { listDensity } from '../../utils/listDensity';
-import { thinScrollbarSx } from '../../utils/scrollbarSx';
+import { ipsScrollbarSx } from '../../utils/scrollbarSx';
 import { joinedFieldSx, popupSurfaceSx } from '../../utils/popupSurface';
 import { ChipOverflowToggle } from '../internal/ChipOverflowToggle';
 import type { IpsChipSelectProps } from './IpsChipSelect.types';
@@ -195,11 +195,11 @@ export const IpsChipSelect = forwardRef<HTMLSelectElement, IpsChipSelectProps>(
         paper: mergeSlotProps(menuPropsProp?.slotProps?.paper, (resolved) => ({
           ...resolved,
           // The paper is what scrolls here (the cap sits on it, not on the
-          // list), so the thin scrollbar belongs on it too.
+          // list), so the IPS scrollbar belongs on it too.
           sx: [
             { maxHeight: menuMaxHeight },
             surfaceSx,
-            thinScrollbarSx,
+            ipsScrollbarSx,
             ...toSxArray(resolved?.sx),
           ],
         })),
@@ -312,6 +312,7 @@ export const IpsChipSelect = forwardRef<HTMLSelectElement, IpsChipSelectProps>(
             // uncapped drop-down blows up the page.
             hasOverflow &&
               chipsExpanded && { maxHeight: 96, overflowY: 'auto' },
+            ipsScrollbarSx,
           ]}
         >
           {visibleValues.map((val) => (

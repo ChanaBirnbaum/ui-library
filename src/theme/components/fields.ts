@@ -1,5 +1,6 @@
 import type { Components, Theme } from '@mui/material/styles'
 import type { IpsTokens } from '../tokens'
+import { ipsScrollbarSx } from '../../utils/scrollbarSx'
 
 /**
  * Figma Design System › "Input" component (all six states), light mode, mapped onto existing tokens.
@@ -108,6 +109,7 @@ export function fieldOverrides(t: IpsTokens, mode: 'light' | 'dark' = 'light'): 
         },
         paper: { borderRadius: menu.radius, boxShadow: menu.shadow, backgroundColor: menu.bg },
         option: { minHeight: menu['item-min-height'] },
+        listbox: ({ theme }) => ipsScrollbarSx(theme),
       },
     },
 
@@ -137,7 +139,12 @@ export function fieldOverrides(t: IpsTokens, mode: 'light' | 'dark' = 'light'): 
 
     MuiMenu: {
       styleOverrides: {
-        paper: { backgroundColor: menu.bg, boxShadow: menu.shadow, borderRadius: menu.radius },
+        paper: ({ theme }) => ({
+          backgroundColor: menu.bg,
+          boxShadow: menu.shadow,
+          borderRadius: menu.radius,
+          ...ipsScrollbarSx(theme),
+        }),
       },
     },
 

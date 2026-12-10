@@ -36,6 +36,19 @@ describe('IpsDataTable', () => {
     expect(screen.getByText('Gamma')).toBeInTheDocument()
   })
 
+  it('shows no sort labels unless the sorting prop is passed', () => {
+    const { container, rerender } = render(<IpsDataTable data={DATA} columns={COLUMNS} />)
+    expect(container.querySelector('.MuiTableSortLabel-root')).toBeNull()
+
+    rerender(<IpsDataTable data={DATA} columns={COLUMNS} sorting />)
+    expect(container.querySelectorAll('.MuiTableSortLabel-root')).toHaveLength(COLUMNS.length)
+  })
+
+  it('keeps the header sticky so only the rows scroll', () => {
+    const { container } = render(<IpsDataTable data={DATA} columns={COLUMNS} />)
+    expect(container.querySelector('.MuiTable-stickyHeader')).not.toBeNull()
+  })
+
   it('shows empty state when data is empty', () => {
     render(<IpsDataTable data={[]} columns={COLUMNS} />)
     expect(screen.getByText('אין נתונים להצגה')).toBeInTheDocument()
@@ -56,6 +69,27 @@ describe('IpsDataTable', () => {
     )
     const expandButtons = screen.getAllByRole('button', { name: /expand row/i })
     expect(expandButtons).toHaveLength(DATA.length)
+  })
+
+  it('puts the expand chevron in the last cell of the row, pointing down until opened', () => {
+    render(
+      <IpsDataTable
+        data={DATA}
+        columns={COLUMNS}
+        onDelete={() => {}}
+        expandedContent={(row) => <div>Expanded: {row.name}</div>}
+      />
+    )
+    const [button] = screen.getAllByRole('button', { name: /expand row/i })
+    const cell = button.closest('td')!
+    expect(cell.nextElementSibling).toBeNull()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(button)
+    expect(screen.getByRole('button', { name: /collapse row/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
   })
 
   it('expands row on chevron click', () => {

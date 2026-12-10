@@ -59,6 +59,8 @@ export type {
 export { IpsMenu } from './components/IpsMenu'
 export type { IpsMenuItem, IpsMenuProps, IpsMenuValue } from './components/IpsMenu'
 export { isIosWebKit } from './utils/platform'
+export { ipsScrollbarSx, ipsGlobalScrollbarStyles, IPS_SCROLLBAR_SIZE } from './utils/scrollbarSx'
+export type { IpsScrollbarOptions } from './utils/scrollbarSx'
 export { IpsAutocomplete, IPS_AUTOCOMPLETE_POPUP_CLASS } from './components/IpsAutocomplete'
 export type { IpsAutocompleteProps } from './components/IpsAutocomplete/IpsAutocomplete.types'
 export { IpsChipSelect } from './components/IpsChipSelect'

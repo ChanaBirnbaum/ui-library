@@ -154,20 +154,20 @@ describe('IpsAutocomplete', () => {
       return Array.from(document.styleSheets)
         .flatMap((sheet) => Array.from(sheet.cssRules))
         .map((rule) => rule.cssText)
-        .filter((text) => own.some((c) => text.startsWith(`.${c}`)))
+        .filter((text) => own.some((c) => text.includes(`.${c}`)))
         .join('\n')
     }
 
-    test('gives the list a thin, light-grey scrollbar', async () => {
+    test('gives the list the IPS scrollbar (thin, grey-400 thumb)', async () => {
       renderComponent()
       await openPopup()
       const css = rulesFor(document.querySelector('.MuiAutocomplete-listbox')!)
       // Firefox understands the standard pair, Chrome/Safari the pseudos.
       expect(css).toMatch(/scrollbar-width:\s*thin/)
-      expect(css).toMatch(/::-webkit-scrollbar\s*\{[^}]*width:\s*6px/)
+      expect(css).toMatch(/::-webkit-scrollbar\s*\{[^}]*width:\s*8px/)
       expect(css).toMatch(
         new RegExp(
-          `::-webkit-scrollbar-thumb\\s*\\{[^}]*${muiTheme.palette.grey[300]}`,
+          `::-webkit-scrollbar-thumb\\s*\\{[^}]*${muiTheme.palette.grey[400]}`,
           'i'
         )
       )

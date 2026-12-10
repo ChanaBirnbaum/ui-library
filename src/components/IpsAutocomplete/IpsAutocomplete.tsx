@@ -14,7 +14,7 @@ import type { SxProps, Theme } from '@mui/material/styles';
 import { IpsTextField } from '../IpsTextField';
 import { mergeSlotProps, toSxArray } from '../../utils/slotUtils';
 import { listDensity } from '../../utils/listDensity';
-import { thinScrollbarSx } from '../../utils/scrollbarSx';
+import { ipsScrollbarSx } from '../../utils/scrollbarSx';
 import { joinedFieldSx, popupSurfaceSx } from '../../utils/popupSurface';
 import { ChipOverflowToggle } from '../internal/ChipOverflowToggle';
 import { ChevronDownIcon, SELECT_FIELD_SIZES, SELECT_ICON_GAP_PX, type SelectFieldSize } from '../internal/selectField';
@@ -461,7 +461,7 @@ export const IpsAutocomplete = forwardRef<
       sx: [
         listboxSx,
         { maxHeight: listMaxHeight },
-        thinScrollbarSx,
+        ipsScrollbarSx,
         ...toSxArray(resolved?.sx),
       ],
     })),

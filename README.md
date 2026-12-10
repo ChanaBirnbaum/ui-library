@@ -224,6 +224,38 @@ const darkTheme  = createIpsTheme('dark')
 
 פלטות גרפים זמינות תחת `theme.custom.charts.mono` / `theme.custom.charts.categorical`; טוקני spacing/radius זמינים תחת `theme.custom.spacing` / `theme.custom.radius`.
 
+### פס גלילה (`ipsScrollbarSx`)
+
+כל אזור גלילה בכל מערכת משתמש באותו פס גלילה: עובי 8px, חצים בשני הקצוות, ידית וחצים `grey-400` (במעבר עכבר `grey-500`), מסילה שקופה. אין לעצב פס גלילה ידנית.
+
+**גלובלית:** ה-theme מחיל את הפס על כל אזור גלילה בעמוד דרך `CssBaseline`. מערכת שעטופה ב-`IpsThemeProvider` (או ב-`ipsTheme` עם `<CssBaseline />`) מקבלת אותו בלי לעשות כלום. מערכת בלי `CssBaseline` מוסיפה:
+
+```tsx
+import GlobalStyles from '@mui/material/GlobalStyles'
+import { ipsGlobalScrollbarStyles } from '@ips/ui-library'
+
+<GlobalStyles styles={ipsGlobalScrollbarStyles} />
+```
+
+**אזור עם עיצוב מיוחד** (למשל פס שמתחיל מתחת לכותרת קבועה):
+
+```tsx
+import { ipsScrollbarSx } from '@ips/ui-library'
+
+<Box sx={[{ maxHeight: 300, overflow: 'auto' }, ipsScrollbarSx]} />
+<Box sx={(theme) => ({ overflow: 'auto', ...ipsScrollbarSx(theme, { trackOffsetTop: 48, offsetFill: headerBg }) })} />
+```
+
+| Export | תיאור |
+|--------|-------|
+| `ipsScrollbarSx(theme, options?)` | סגנון הפס לאזור גלילה אחד |
+| `ipsGlobalScrollbarStyles(theme)` | אותו פס לכל אזור גלילה בעמוד (ל-`GlobalStyles`) |
+| `options.trackOffsetTop` | הפס (החץ העליון והמסילה) מתחיל אחרי מספר הפיקסלים הזה. Chrome/Edge/Safari בלבד |
+| `options.offsetFill` / `options.offsetBorder` | צבע האזור שליד ה-offset, וקו בתחתיתו (למשל רקע הכותרת והקו שמתחתיה) |
+| `IPS_SCROLLBAR_SIZE` | עובי הפס (8) |
+
+דוגמה חיה: עמוד "פס גלילה" בדמו, בקבוצה "מערכת עיצוב".
+
 ---
 
 ## קומפוננטים

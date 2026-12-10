@@ -20,6 +20,7 @@ import type { NavItem } from './DemoSidebar'
 import { slugify, useHashRoute } from './useHashRoute'
 import { createRtlCache } from '../utils/rtlUtils'
 import { ipsTheme } from '../theme/ipsTheme'
+import { ipsScrollbarSx } from '../utils/scrollbarSx'
 
 import { IpsButton } from '../components/IpsButton/IpsButton'
 import { IpsTextField } from '../components/IpsTextField/IpsTextField'
@@ -2394,6 +2395,166 @@ function IpsCarouselPanel() {
   )
 }
 
+// ─── Scrollbar ──────────────────────────────────────────────────────────────
+
+const SCROLL_DEMO_ITEMS = Array.from({ length: 30 }, (_, i) => `שורה ${i + 1}`)
+
+function CodeBlock({ children }: { children: string }) {
+  return (
+    <Box
+      component="pre"
+      dir="ltr"
+      sx={[
+        {
+          m: 0,
+          mb: 2,
+          p: 1.5,
+          borderRadius: 1,
+          bgcolor: 'grey.50',
+          border: '1px solid',
+          borderColor: 'divider',
+          fontFamily: 'monospace',
+          fontSize: 13,
+          overflowX: 'auto',
+          textAlign: 'left',
+        },
+        ipsScrollbarSx,
+      ]}
+    >
+      {children}
+    </Box>
+  )
+}
+
+type ScrollDemoRow = { id: number; name: string; city: string; status: string }
+
+const SCROLL_DEMO_ROWS: ScrollDemoRow[] = Array.from({ length: 25 }, (_, i) => ({
+  id: i + 1,
+  name: `לקוח ${i + 1}`,
+  city: ['תל אביב', 'ירושלים', 'חיפה', 'באר שבע'][i % 4],
+  status: i % 3 === 0 ? 'פעיל' : 'ממתין',
+}))
+
+const SCROLL_DEMO_COLUMNS: ColumnDef<ScrollDemoRow>[] = [
+  { id: 'id', header: 'מזהה', accessorKey: 'id' },
+  { id: 'name', header: 'שם', accessorKey: 'name' },
+  { id: 'city', header: 'עיר', accessorKey: 'city' },
+  { id: 'status', header: 'סטטוס', accessorKey: 'status' },
+]
+
+const scrollDemoFrameSx = {
+  height: 200,
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: 1,
+} as const
+
+function ScrollDemoExample({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Box sx={{ flex: 1, minWidth: 240 }}>
+      <Typography variant="subtitle2" sx={{ mb: 1 }}>{title}</Typography>
+      {children}
+    </Box>
+  )
+}
+
+function ScrollbarPanel() {
+  return (
+    <Box>
+      <Typography variant="body1" sx={{ mb: 2 }}>
+        פס גלילה אחיד לכל המערכות. כל אזור גלילה במערכת צריך להשתמש בו, כדי שהגלילה תיראה אותו דבר בכל מקום.
+      </Typography>
+
+      <SectionTitle>דוגמאות</SectionTitle>
+      <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap', rowGap: 2, mb: 1 }}>
+        <ScrollDemoExample title="רשימה (div רגיל, בלי שום הגדרה)">
+          <Box sx={{ ...scrollDemoFrameSx, overflowY: 'auto' }}>
+            {SCROLL_DEMO_ITEMS.map((item) => (
+              <Box key={item} sx={{ px: 2, py: 1, borderBottom: '1px solid', borderColor: 'grey.100' }}>
+                {item}
+              </Box>
+            ))}
+          </Box>
+        </ScrollDemoExample>
+        <ScrollDemoExample title="גלילה לשני הכיוונים">
+          <Box sx={{ ...scrollDemoFrameSx, overflow: 'auto' }}>
+            <Box sx={{ width: 900, p: 2 }}>
+              {SCROLL_DEMO_ITEMS.map((item) => (
+                <Typography key={item} variant="body2" sx={{ py: 0.5, whiteSpace: 'nowrap' }}>
+                  {item}: תוכן רחב שגולש הצידה, כדי להראות גם את הפס האופקי ואת החצים שלו
+                </Typography>
+              ))}
+            </Box>
+          </Box>
+        </ScrollDemoExample>
+        <ScrollDemoExample title="IpsDataTable: הפס מתחיל מתחת לכותרת">
+          <Box sx={{ height: 240 }}>
+            <IpsDataTable<ScrollDemoRow> data={SCROLL_DEMO_ROWS} columns={SCROLL_DEMO_COLUMNS} size="sm" />
+          </Box>
+        </ScrollDemoExample>
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        ב-Firefox מופיע הפס של Firefox עם החצים שלו, בצבע grey-400.
+      </Typography>
+
+      <SectionTitle>מה כבר מקבל את הפס אוטומטית</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>
+        הפס מוחל <b>גלובלית על כל אזור גלילה בעמוד</b> דרך <code>CssBaseline</code>. כל מערכת שעטופה ב-<code>IpsThemeProvider</code> (או ב-<code>ipsTheme</code> עם <code>{'<CssBaseline />'}</code>) מקבלת אותו בלי לעשות כלום:
+      </Typography>
+      <CodeBlock>{`import { IpsThemeProvider } from '@ips/ui-library'
+
+<IpsThemeProvider>   {/* כולל CssBaseline, ואיתו פס הגלילה הגלובלי */}
+  <App />
+</IpsThemeProvider>`}</CodeBlock>
+      <Typography variant="body2" sx={{ mb: 1 }}>
+        מערכת שלא משתמשת ב-<code>CssBaseline</code> מוסיפה את הסגנון הגלובלי בעצמה:
+      </Typography>
+      <CodeBlock>{`import GlobalStyles from '@mui/material/GlobalStyles'
+import { ipsGlobalScrollbarStyles } from '@ips/ui-library'
+
+<GlobalStyles styles={ipsGlobalScrollbarStyles} />`}</CodeBlock>
+      <Typography variant="body2" sx={{ mb: 1 }}>
+        גם בלי הסגנון הגלובלי, משטחי הגלילה של MUI (תפריטים, Select, ‏Autocomplete, דיאלוגים, מגירות, טבלאות) ופקדי הספרייה מקבלים את הפס מה-theme.
+      </Typography>
+
+      <SectionTitle>אזור גלילה עם עיצוב משלו</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>
+        אם אזור גלילה צריך משהו מיוחד (למשל להתחיל את הפס מתחת לכותרת קבועה), צרכו את <code>ipsScrollbarSx</code> מהספרייה. אין לעצב פס גלילה ידנית.
+      </Typography>
+      <CodeBlock>{`import { ipsScrollbarSx } from '@ips/ui-library'
+
+// כ-sx בפני עצמו, במערך sx
+<Box sx={[{ maxHeight: 300, overflow: 'auto' }, ipsScrollbarSx]}>
+  …
+</Box>
+
+// בתוך פונקציית sx
+<Box sx={(theme) => ({ maxHeight: 300, overflow: 'auto', ...ipsScrollbarSx(theme) })} />
+
+// ב-styled
+const List = styled('div')(({ theme }) => ({ overflow: 'auto', ...ipsScrollbarSx(theme) }))
+
+// פס שמתחיל מתחת לכותרת קבועה בגובה 48px, והאזור לידה בצבע הכותרת
+<Box sx={(theme) => ({
+  overflow: 'auto',
+  ...ipsScrollbarSx(theme, { trackOffsetTop: 48, offsetFill: headerBg, offsetBorder: borderColor }),
+})} />`}</CodeBlock>
+
+      <SectionTitle>API</SectionTitle>
+      <PropsTable
+        props={[
+          { name: 'ipsScrollbarSx(theme, options?)', value: 'SxProps', description: 'סגנון הפס: חצים בשני הקצוות, ידית וחצים grey-400 (במעבר עכבר grey-500), מסילה שקופה' },
+          { name: 'ipsGlobalScrollbarStyles(theme)', value: 'GlobalStyles', description: 'אותו פס לכל אזור גלילה בעמוד (כבר מוחל דרך CssBaseline של ה-theme)' },
+          { name: 'options.trackOffsetTop', value: 'number', description: 'הפס (החץ העליון והמסילה) מתחיל אחרי מספר הפיקסלים הזה, למשל מתחת לכותרת קבועה. Chrome/Edge/Safari בלבד' },
+          { name: 'options.offsetFill', value: 'string', description: 'צבע האזור שליד ה-offset, למשל רקע הכותרת, כדי שהכותרת תיראה רציפה עד הקצה' },
+          { name: 'options.offsetBorder', value: 'string', description: 'קו של 1px בתחתית האזור שליד ה-offset (למשל הקו שמתחת לכותרת)' },
+          { name: 'IPS_SCROLLBAR_SIZE', value: '8', description: 'עובי הפס בפיקסלים' },
+        ]}
+      />
+    </Box>
+  )
+}
+
 // ─── Component registry ─────────────────────────────────────────────────────
 // `group` drives the sidebar tree; the slug derived from `label` is the route.
 
@@ -2405,6 +2566,7 @@ const COMPONENTS: DemoEntry[] = [
   { label: 'Typography', title: 'טיפוגרפיה', group: 'מערכת עיצוב', component: <TypographyPage /> },
   { label: 'Spacing', title: 'רווחים, פינות וצללים', group: 'מערכת עיצוב', component: <SpacingPage /> },
   { label: 'ComponentTokens', title: 'טוקני פקדים', group: 'מערכת עיצוב', component: <ComponentTokensPage /> },
+  { label: 'Scrollbar', title: 'פס גלילה', group: 'מערכת עיצוב', component: <ScrollbarPanel /> },
 
   { label: 'Button', group: 'קלט ופעולות', component: <ButtonPanel /> },
   { label: 'IconButton', group: 'קלט ופעולות', component: <IconButtonPanel /> },

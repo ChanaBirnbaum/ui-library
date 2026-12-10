@@ -37,13 +37,15 @@ import type {
 import { useVirtualizer } from '@tanstack/react-virtual'
 
 import type { IpsDataTableProps, EditingState, ActionDef } from './IpsDataTable.types'
-import { TableHeader } from './components/TableHeader'
+import { TableHeader, headerBg } from './components/TableHeader'
 import { TableBody } from './components/TableBody'
 import { TableFooter } from './components/TableFooter'
 import { SkeletonRows } from './components/SkeletonRows'
 import { ExpandCell } from './components/ExpandCell'
 import { DeleteConfirmDialog } from './components/DeleteConfirmDialog'
 import { useAutoFitColumns } from './components/useAutoFitColumns'
+import { ipsScrollbarSx } from '../../utils/scrollbarSx'
+import { tokensOf } from '../../theme/tokens'
 
 // `minHeight` (not `height`) so a row with wrapped text grows instead of
 // overflowing its own cell box.
@@ -90,7 +92,6 @@ export function IpsDataTable<T extends RowData>(props: IpsDataTableProps<T>) {
     filtering = false,
     isLoading = false,
     emptyState,
-    stickyHeader = false,
     variant = 'default',
     size = 'md',
     sx,
@@ -191,22 +192,11 @@ export function IpsDataTable<T extends RowData>(props: IpsDataTableProps<T>) {
   }, [measureViewport, isLoading, size, hasPerColumnFilter, hasGlobalFilter])
 
   // -------------------------------------------------------------------------
-  // Enhanced columns (_select → _expand → data → _actions)
+  // Enhanced columns (_select → data → _actions → _expand)
+  // The expand chevron closes the row, as in Figma's nested table.
   // -------------------------------------------------------------------------
   const enhancedColumns = useMemo<ColumnDef<T>[]>(() => {
     const cols: ColumnDef<T>[] = [...columns]
-
-    if (hasExpand) {
-      cols.unshift({
-        id: '_expand',
-        header: () => null,
-        cell: ({ row }) => <ExpandCell row={row} />,
-        enableSorting: false,
-        enableColumnFilter: false,
-        size: 48,
-        meta: { width: 48 },
-      })
-    }
 
     if (checkboxSelection) {
       cols.unshift({
@@ -248,6 +238,18 @@ export function IpsDataTable<T extends RowData>(props: IpsDataTableProps<T>) {
       })
     }
 
+    if (hasExpand) {
+      cols.push({
+        id: '_expand',
+        header: () => null,
+        cell: ({ row }) => <ExpandCell row={row} />,
+        enableSorting: false,
+        enableColumnFilter: false,
+        size: 48,
+        meta: { width: 48 },
+      })
+    }
+
     return cols
   }, [columns, hasExpand, hasActionColumn, checkboxSelection, actionColumnWidth])
 
@@ -274,6 +276,9 @@ export function IpsDataTable<T extends RowData>(props: IpsDataTableProps<T>) {
     onExpandedChange: setExpanded,
     onRowSelectionChange: setRowSelection,
     enableRowSelection: checkboxSelection,
+    // TanStack enables sorting on every column by default; the sort labels
+    // only appear when the consumer opts in through the `sorting` prop.
+    enableSorting: hasSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: hasSorting ? getSortedRowModel() : undefined,
     getFilteredRowModel:
@@ -482,10 +487,25 @@ export function IpsDataTable<T extends RowData>(props: IpsDataTableProps<T>) {
       >
         <TableContainer
           ref={tableContainerRef}
-          sx={{ flex: '1 1 auto', minHeight: 0, overflow: 'auto' }}
+          sx={(theme) => ({
+            flex: '1 1 auto',
+            minHeight: 0,
+            overflow: 'auto',
+            // Only the rows scroll: the header is always sticky, and the
+            // vertical bar (arrow + track) starts below it. The bar's area
+            // beside the header is painted like the header, so the header
+            // runs all the way to the edge.
+            ...ipsScrollbarSx(theme, {
+              trackOffsetTop: viewport.headerHeight,
+              offsetFill: headerBg(theme),
+              offsetBorder: tokensOf(theme).table.color.border,
+            }),
+          })}
         >
           <MuiTable
-            stickyHeader={stickyHeader || virtualScroll || maxHeight != null}
+            // Always sticky so the header never scrolls away with the rows,
+            // whether the height comes from `maxHeight`, `sx` or the parent.
+            stickyHeader
             size={size === 'sm' ? 'small' : 'medium'}
             // Automatic layout: columns keep their content width, and only the
             // columns marked as clipping give room back (see cellOverflow.ts).
