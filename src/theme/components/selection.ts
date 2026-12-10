@@ -79,5 +79,20 @@ export function selectionOverrides(t: IpsTokens): Components<Theme> {
         },
       },
     },
+
+    // Figma Design System › Toggle with a label: 6px from the switch, gray while off, dark when on.
+    MuiFormControlLabel: {
+      styleOverrides: {
+        root: {
+          '&.ips-switch': {
+            marginInline: 0,
+            gap: '6px',
+            '& .MuiSwitch-root': { marginInline: 0 },
+            '& .MuiFormControlLabel-label:not(.Mui-disabled)': { color: t.palette.neutral['gray-1'] },
+            '&:has(.Mui-checked) .MuiFormControlLabel-label:not(.Mui-disabled)': { color: t.theme.text.primary },
+          },
+        },
+      },
+    },
   }
 }
