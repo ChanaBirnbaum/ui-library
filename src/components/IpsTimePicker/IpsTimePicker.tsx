@@ -12,6 +12,9 @@ import type { Moment } from 'moment'
 import 'moment/locale/he'
 import { heLocaleText } from '../../utils/pickerLocale'
 import type { IpsTimePickerProps } from './IpsTimePicker.types'
+import { PickerClockIcon, usePickerField } from '../internal/pickerField'
+
+// The field follows Figma "Date Picker Input" (as IpsDatePicker), with a clock icon; styles in ../internal/pickerField.
 
 export const IpsTimePicker = forwardRef<HTMLDivElement, IpsTimePickerProps>(
   (
@@ -24,34 +27,27 @@ export const IpsTimePicker = forwardRef<HTMLDivElement, IpsTimePickerProps>(
       helperText,
       slotProps,
       onChange,
+      label,
+      readOnly,
       ...props
     },
     ref
   ) => {
     const rootClassName = ['ips-time-picker', className].filter(Boolean).join(' ')
 
-    // Merge error/helperText into slotProps.textField so IpsTextField receives them
-    const mergedSlotProps = {
-      ...slotProps,
-      textField: {
-        ...(slotProps as any)?.textField,
-        ...(error !== undefined ? { error } : {}),
-        ...(helperText !== undefined ? { helperText } : {}),
-      },
-    }
-
-    // Wrap onChange: PickerValue (Moment | Date | ...) → Moment | null
-    const handleChange = onChange
-      ? (value: unknown) => onChange(value as Moment | null)
-      : undefined
+    // PickerValue (Moment | Date | ...) → Moment | null
+    const field = usePickerField<Moment>({ props, slotProps: slotProps as any, label, error, helperText, readOnly, onChange })
 
     return (
       <Box ref={ref} className={rootClassName} sx={sx}>
+        {field.labelElement}
         <LocalizationProvider dateAdapter={AdapterMoment} adapterLocale="he" localeText={heLocaleText}>
           <TimePicker
-            {...props}
-            onChange={handleChange as any}
-            slotProps={mergedSlotProps}
+            {...(props as any)}
+            readOnly={readOnly}
+            onChange={field.handleChange as any}
+            slots={{ openPickerIcon: PickerClockIcon, ...(props as any).slots }}
+            slotProps={field.slotProps as any}
           />
         </LocalizationProvider>
       </Box>

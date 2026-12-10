@@ -401,4 +401,18 @@ describe('IpsAutocomplete', () => {
   test('has displayName IpsAutocomplete', () => {
     expect(IpsAutocomplete.displayName).toBe('IpsAutocomplete')
   })
+
+  // ── Figma "Filterable Dropdown" ──────────────────────────────────────────
+  test('shows the outline chevron as the open button, and a size class (default by default)', () => {
+    renderComponent({ label: 'פרי' })
+    const openButton = screen.getByRole('button', { name: 'Open' })
+    expect(openButton.querySelector('svg path')?.getAttribute('d')).toBe('M6 9l6 6 6-6')
+    expect(document.querySelector('.ips-autocomplete--default')).toBeInTheDocument()
+  })
+
+  test('toolbar size: the label sits inside the field and names the input', () => {
+    renderComponent({ label: 'סוג:', size: 'toolbar' })
+    expect(document.querySelector('.ips-autocomplete--toolbar .ips-autocomplete-inline-label')).toHaveTextContent('סוג:')
+    expect(screen.getByRole('combobox', { name: 'סוג:' })).toBeInTheDocument()
+  })
 })

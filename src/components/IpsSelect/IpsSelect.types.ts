@@ -1,5 +1,6 @@
 import React from 'react';
 import type { SelectProps } from '@mui/material/Select';
+import type { SelectFieldSize } from '../internal/selectField';
 
 export interface IpsSelectOption {
   label: string;
@@ -12,7 +13,21 @@ export interface IpsSelectOption {
   group?: string;
 }
 
-export type IpsSelectProps = Omit<SelectProps, 'children'> & {
+/**
+ * Figma "Filterable Dropdown" sizes:
+ * default - forms: label above, 48px tall, 288px wide.
+ * small   - forms: as default, 140px wide.
+ * toolbar - a filter in an inner screen's toolbar, by the search: 40px tall, 240px wide, 14px text,
+ *           the label inside the field before the value ("סוג: בחירה").
+ * Every size is capped to its container; fullWidth fills it.
+ */
+export type IpsSelectSize = SelectFieldSize;
+
+export type IpsSelectProps = Omit<SelectProps, 'children' | 'size'> & {
+  /** Field size (Figma). Default: 'default' */
+  size?: IpsSelectSize;
+  /** Stretch the field to its container instead of the size's width */
+  fullWidth?: boolean;
   /** Array of available options */
   options: IpsSelectOption[];
   /** Controlled value */

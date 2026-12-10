@@ -26,6 +26,7 @@ import { IpsTextField } from '../components/IpsTextField/IpsTextField'
 import { IpsTextArea } from '../components/IpsTextArea/IpsTextArea'
 import { IpsCheckBox } from '../components/IpsCheckBox/IpsCheckBox'
 import { IpsSwitch } from '../components/IpsSwitch/IpsSwitch'
+import { IpsRadioGroup } from '../components/IpsRadioGroup/IpsRadioGroup'
 import { IpsIconButton } from '../components/IpsIconButton/IpsIconButton'
 import { IpsToolTips } from '../components/IpsToolTips/IpsToolTips'
 import { IpsSelect } from '../components/IpsSelect/IpsSelect'
@@ -297,6 +298,7 @@ function TextAreaPanel() {
 
 function CheckBoxPanel() {
   const [checked, setChecked] = useState(false)
+  const [cards, setCards] = useState<number[]>([])
   const [disabled, setDisabled] = useState(false)
   const [indeterminate, setIndeterminate] = useState(false)
 
@@ -307,6 +309,8 @@ function CheckBoxPanel() {
         { name: 'label', value: 'ReactNode', description: 'תווית לצד תיבת הסימון' },
         { name: 'disabled', value: 'boolean', description: 'מנטרל' },
         { name: 'indeterminate', value: 'boolean', description: 'מצב אינדטרמיניסטי (חלקי)' },
+        { name: 'variant', value: "'default' | 'card'", description: 'card: כרטיס עם מסגרת, כותרת ותיאור; לחיץ כולו וממלא את הרוחב' },
+        { name: 'description', value: 'ReactNode', description: 'טקסט מתחת לכותרת (רק ב-card)' },
       ]} />
       <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <FormControlLabel control={<Switch checked={disabled} onChange={e => setDisabled(e.target.checked)} />} label="disabled" />
@@ -318,12 +322,85 @@ function CheckBoxPanel() {
         <IpsCheckBox defaultChecked label="defaultChecked" disabled={disabled} />
         <IpsCheckBox checked={checked} onChange={e => setChecked(e.target.checked)} label="צבע secondary" color="secondary" disabled={disabled} />
       </Stack>
+
+      <SectionTitle>כרטיס עם צ'קבוקס (variant="card")</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>הכרטיסים ממלאים את הרוחב שמוקצה להם. גררו את הפינה של המסגרת כדי לראות אותם מתכווצים ונשברים לשורות.</Typography>
+      <Box sx={{ resize: 'horizontal', overflow: 'auto', width: 640, maxWidth: '100%', minWidth: 160, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 2 }}>
+          {[1, 2].map(n => (
+            <IpsCheckBox
+              key={n}
+              variant="card"
+              checked={cards.includes(n)}
+              onChange={e => setCards(prev => e.target.checked ? [...prev, n] : prev.filter(x => x !== n))}
+              label="תיאור הבחירה"
+              description="טקסט אשר מפרט בעד שתי שורות על הבחירה"
+              disabled={disabled}
+            />
+          ))}
+        </Box>
+        <Box sx={{ mt: 2 }}>
+          <IpsCheckBox label="תווית ארוכה שנשברת לשורה נוספת כשאין מספיק מקום ברוחב שהוקצה לה" disabled={disabled} />
+        </Box>
+      </Box>
+    </Box>
+  )
+}
+
+function RadioGroupPanel() {
+  const [simple, setSimple] = useState<string | number | null>('a')
+  const [described, setDescribed] = useState<string | number | null>(null)
+  const [card, setCard] = useState<string | number | null>(1)
+  const [disabled, setDisabled] = useState(false)
+  const cardOptions = [1, 2, 3].map(n => ({ value: n, label: 'תיאור הבחירה', description: 'טקסט אשר מפרט בעד שתי שורות על הבחירה' }))
+
+  return (
+    <Box>
+      <PropsTable props={[
+        { name: 'options', value: '{ label, value, description? }[]', description: 'האפשרויות' },
+        { name: 'value', value: 'string | number | null', description: 'הערך הנבחר' },
+        { name: 'onChange', value: '(value) => void', description: 'מחזיר את הערך המקורי של האפשרות' },
+        { name: 'variant', value: "'list' | 'cards'", description: 'cards: כל אפשרות היא כרטיס, לחיץ כולו' },
+        { name: 'label', value: 'string', description: 'כותרת מעל האפשרויות' },
+        { name: 'disabled', value: 'boolean', description: 'מנטרל את כל האפשרויות' },
+      ]} />
+      <Box sx={{ mb: 2 }}>
+        <FormControlLabel control={<Switch checked={disabled} onChange={e => setDisabled(e.target.checked)} />} label="disabled" />
+      </Box>
+
+      <SectionTitle>רדיו עם תווית (כמו בפיגמה)</SectionTitle>
+      <IpsRadioGroup
+        aria-label="בחירה פשוטה"
+        options={[{ label: 'תווית', value: 'a' }, { label: 'תווית נוספת', value: 'b' }, { label: 'תווית שלישית', value: 'c' }]}
+        value={simple}
+        onChange={setSimple}
+        disabled={disabled}
+      />
+
+      <SectionTitle>עם תיאורים</SectionTitle>
+      <IpsRadioGroup
+        label="סוג ההגבלה"
+        options={[
+          { label: 'הגבלה מלאה', value: 'full', description: 'השיחות חסומות, למעט ההיתרים שיוגדרו למטה' },
+          { label: 'הגבלת משך שיחה', value: 'limited', description: 'השיחות מותרות, עד משך מרבי לכל שיחה' },
+        ]}
+        value={described}
+        onChange={setDescribed}
+        disabled={disabled}
+      />
+
+      <SectionTitle>כרטיסים (variant="cards")</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>הכרטיסים מסתדרים בשורה כשיש מקום, ויורדים לשורה הבאה כשאין. גררו את הפינה של המסגרת כדי לראות את זה.</Typography>
+      <Box sx={{ resize: 'horizontal', overflow: 'auto', width: 820, maxWidth: '100%', minWidth: 160, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <IpsRadioGroup aria-label="בחירת כרטיס" variant="cards" options={cardOptions} value={card} onChange={setCard} disabled={disabled} />
+      </Box>
     </Box>
   )
 }
 
 function SwitchPanel() {
   const [checked, setChecked] = useState(false)
+  const [yes, setYes] = useState(true)
   const [disabled, setDisabled] = useState(false)
 
   return (
@@ -343,6 +420,15 @@ function SwitchPanel() {
         <IpsSwitch checked={checked} onChange={e => setChecked(e.target.checked)} label="צבע error" color="error" disabled={disabled} />
         <IpsSwitch defaultChecked label="defaultChecked" disabled={disabled} />
       </Stack>
+
+      <SectionTitle>כמו בפיגמה: כן / לא</SectionTitle>
+      <IpsSwitch checked={yes} onChange={e => setYes(e.target.checked)} label={yes ? 'כן' : 'לא'} labelPlacement="start" disabled={disabled} />
+
+      <SectionTitle>רספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>גררו את הפינה של המסגרת: התווית נשברת לשורות והמתג נשאר בגודלו.</Typography>
+      <Box sx={{ resize: 'horizontal', overflow: 'auto', width: 360, maxWidth: '100%', minWidth: 120, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <IpsSwitch defaultChecked label="קבלת התראות על כל שינוי בהגדרות החשבון" disabled={disabled} />
+      </Box>
     </Box>
   )
 }
@@ -418,6 +504,7 @@ function SelectPanel() {
   const [error, setError] = useState(false)
   const [multiple, setMultiple] = useState(false)
   const [multiValue, setMultiValue] = useState<(string | number)[]>([])
+  const [sizeValues, setSizeValues] = useState<Record<'default' | 'small' | 'toolbar', string | number>>({ default: '', small: '', toolbar: '' })
 
   return (
     <Box>
@@ -449,6 +536,33 @@ function SelectPanel() {
             helperText={error ? 'שגיאה בבחירה' : 'בחר ערך מהרשימה'} />
         )}
       </Box>
+
+      <SectionTitle>הגדלים בפיגמה (size)</SectionTitle>
+      <Box dir="rtl" sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start' }}>
+        <IpsSelect label="default" required placeholder="בחירה" options={options} value={sizeValues.default}
+          onChange={(v: any) => setSizeValues(s => ({ ...s, default: v }))} disabled={disabled} error={error}
+          helperText={error ? 'שדה חובה' : undefined} />
+        <IpsSelect label="small" size="small" required placeholder="בחירה" options={options} value={sizeValues.small}
+          onChange={(v: any) => setSizeValues(s => ({ ...s, small: v }))} disabled={disabled} error={error}
+          helperText={error ? 'שדה חובה' : undefined} />
+        <Box sx={{ alignSelf: 'flex-end' }}>
+          <IpsSelect label="סוג:" size="toolbar" placeholder="בחירה" options={options} value={sizeValues.toolbar}
+            onChange={(v: any) => setSizeValues(s => ({ ...s, toolbar: v }))} disabled={disabled} />
+        </Box>
+      </Box>
+
+      <SectionTitle>רספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>כל גודל ברוחב שלו מהפיגמה, אבל אף פעם לא רחב מהמיכל. עם fullWidth השדה ממלא את המיכל. גררו את הפינה של המסגרת כדי לראות את זה.</Typography>
+      <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'auto', width: 480, maxWidth: '100%', minWidth: 120, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Stack spacing={2}>
+          <IpsSelect label="ברירת מחדל (288px)" placeholder="בחירה" options={options} value={sizeValues.default}
+            onChange={(v: any) => setSizeValues(s => ({ ...s, default: v }))} />
+          <IpsSelect label="סוג:" size="toolbar" placeholder="בחירה" options={options} value={sizeValues.toolbar}
+            onChange={(v: any) => setSizeValues(s => ({ ...s, toolbar: v }))} />
+          <IpsSelect label="fullWidth" fullWidth placeholder="בחירה" options={options} value={sizeValues.small}
+            onChange={(v: any) => setSizeValues(s => ({ ...s, small: v }))} />
+        </Stack>
+      </Box>
     </Box>
   )
 }
@@ -467,6 +581,8 @@ function AutocompletePanel() {
         { name: 'options', value: 'T[]', description: 'רשימת אפשרויות (generic)' },
         { name: 'multiple', value: 'boolean', description: 'בחירה מרובה' },
         { name: 'showCheckboxes', value: 'boolean', description: 'מציג checkboxes בבחירה מרובה' },
+        { name: 'size', value: "'default' | 'small' | 'toolbar'", description: 'גודל השדה לפי הפיגמה, כמו ב-IpsSelect' },
+        { name: 'fullWidth', value: 'boolean', description: 'ממלא את רוחב המיכל' },
         { name: 'loading', value: 'boolean', description: 'מצב טעינה' },
         { name: 'disabled', value: 'boolean', description: 'מנטרל' },
       ]} />
@@ -500,6 +616,26 @@ function AutocompletePanel() {
             getOptionLabel={(o: any) => o.label}
           />
         )}
+      </Box>
+
+      <SectionTitle>הגדלים בפיגמה (size)</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>אותו עיצוב כמו IpsSelect ("Filterable Dropdown"), אבל כאן אפשר להקליד כדי לסנן את הרשימה.</Typography>
+      <Box dir="rtl" sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start' }}>
+        <IpsAutocomplete label="default" placeholder="בחירה" options={options} getOptionLabel={(o: any) => o.label} disabled={disabled} />
+        <IpsAutocomplete label="small" size="small" placeholder="בחירה" options={options} getOptionLabel={(o: any) => o.label} disabled={disabled} />
+        <Box sx={{ alignSelf: 'flex-end' }}>
+          <IpsAutocomplete label="סוג:" size="toolbar" placeholder="בחירה" options={options} getOptionLabel={(o: any) => o.label} disabled={disabled} />
+        </Box>
+      </Box>
+
+      <SectionTitle>רספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>כל גודל ברוחב שלו מהפיגמה, אבל אף פעם לא רחב מהמיכל. עם fullWidth השדה ממלא את המיכל. גררו את הפינה של המסגרת כדי לראות את זה.</Typography>
+      <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'auto', width: 480, maxWidth: '100%', minWidth: 120, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Stack spacing={2}>
+          <IpsAutocomplete label="ברירת מחדל (288px)" placeholder="בחירה" options={options} getOptionLabel={(o: any) => o.label} />
+          <IpsAutocomplete label="סוג:" size="toolbar" placeholder="בחירה" options={options} getOptionLabel={(o: any) => o.label} />
+          <IpsAutocomplete label="fullWidth" fullWidth placeholder="בחירה" options={options} getOptionLabel={(o: any) => o.label} />
+        </Stack>
       </Box>
     </Box>
   )
@@ -751,6 +887,17 @@ function TimePickerPanel() {
           )}
         </Box>
       </Stack>
+
+      <SectionTitle>עיצוב ורספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>אותו שדה כמו IpsDatePicker לפי הפיגמה. השדה ברוחב 288px, אבל אף פעם לא רחב מהמיכל. גררו את הפינה של המסגרת כדי לראות את זה.</Typography>
+      <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'auto', width: 480, maxWidth: '100%', minWidth: 140, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Stack spacing={2}>
+          <IpsTimePicker label="רגיל" ampm={false} slotProps={{ textField: { required: true } }} />
+          <IpsTimePicker label="שגיאה" ampm={false} error helperText="שדה חובה" />
+          <IpsTimePicker label="מושבת" ampm={false} disabled />
+          <IpsTimePicker label="fullWidth" ampm={false} slotProps={{ textField: { fullWidth: true } }} />
+        </Stack>
+      </Box>
     </Box>
   )
 }
@@ -801,7 +948,7 @@ function DatePickerPanel() {
             readOnly={readOnly}
             rtl={rtl}
             error={error}
-            helperText={error ? 'שגיאה: שדה חובה' : 'DD/MM/YYYY'}
+            helperText={error ? 'נא להזין תאריך' : undefined}
           />
           {value && (
             <Typography variant="caption" sx={{ mt: 0.5, display: 'block', color: 'text.secondary' }}>
@@ -824,14 +971,29 @@ function DatePickerPanel() {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>טווח מינימלי/מקסימלי (היום עד +30 יום)</Typography>
           <IpsDatePicker
             label="תאריך זמין"
-            value={null}
-            onChange={() => {}}
             minDate={today}
             maxDate={in30Days}
             rtl={rtl}
           />
         </Box>
       </Stack>
+
+      <SectionTitle>המצבים בפיגמה</SectionTitle>
+      <Box dir="rtl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 288px), 1fr))', gap: 3, alignItems: 'start' }}>
+        <IpsDatePicker label="רגיל" slotProps={{ textField: { required: true } }} />
+        <IpsDatePicker label="שגיאה" error helperText="נא להזין תאריך" slotProps={{ textField: { required: true } }} />
+        <IpsDatePicker label="מושבת" disabled />
+        <IpsDatePicker label="עם ערך" defaultValue={new Date(2026, 11, 7)} />
+      </Box>
+
+      <SectionTitle>רספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>השדה ברוחב 288px, אבל אף פעם לא רחב מהמיכל. עם fullWidth הוא ממלא את המיכל. גררו את הפינה של המסגרת כדי לראות את זה.</Typography>
+      <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'auto', width: 480, maxWidth: '100%', minWidth: 140, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Stack spacing={2}>
+          <IpsDatePicker label="רוחב ברירת מחדל" />
+          <IpsDatePicker label="fullWidth" slotProps={{ textField: { fullWidth: true } }} />
+        </Stack>
+      </Box>
     </Box>
   )
 }
@@ -894,6 +1056,17 @@ function DateTimePickerPanel() {
           />
         </Box>
       </Stack>
+
+      <SectionTitle>עיצוב ורספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>אותו שדה כמו IpsDatePicker לפי הפיגמה. השדה ברוחב 288px, אבל אף פעם לא רחב מהמיכל. גררו את הפינה של המסגרת כדי לראות את זה.</Typography>
+      <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'auto', width: 480, maxWidth: '100%', minWidth: 140, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Stack spacing={2}>
+          <IpsDateTimePicker label="רגיל" slotProps={{ textField: { required: true } }} />
+          <IpsDateTimePicker label="שגיאה" error helperText="שדה חובה" />
+          <IpsDateTimePicker label="מושבת" disabled />
+          <IpsDateTimePicker label="fullWidth" slotProps={{ textField: { fullWidth: true } }} />
+        </Stack>
+      </Box>
     </Box>
   )
 }
@@ -1531,6 +1704,7 @@ function FileUploadPanel() {
         { name: 'multiple',       value: 'boolean',            description: 'אפשר בחירת מספר קבצים (ברירת מחדל: true)' },
         { name: 'maxFileSizeMB',  value: 'number',             description: 'גודל קובץ מקסימלי ב-MB (ברירת מחדל: 10)' },
         { name: 'accept',         value: 'string[]',           description: 'סוגי קבצים מותרים, למשל ["image/*", ".pdf"]' },
+        { name: 'hint',           value: 'ReactNode | null',   description: 'שורת ההסבר האפורה. ברירת מחדל: נבנית מ-accept ומ-maxFileSizeMB. null מסתיר' },
         { name: 'disabled',       value: 'boolean',            description: 'מנטרל את כל האינטראקציות' },
         { name: 'onSaveSuccess',  value: '(results) => void',  description: 'callback לאחר העלאה מוצלחת' },
         { name: 'onSaveError',    value: '(error) => void',    description: 'callback כשהעלאה נכשלת' },
@@ -1563,8 +1737,18 @@ function FileUploadPanel() {
         disabled={disabled}
         onSaveSuccess={results => setLastResult(results.map(r => r.name).join(', '))}
         onSaveError={err => setLastResult(`שגיאה: ${String(err)}`)}
+        accept={['.pdf', 'image/jpeg', 'image/png']}
         sx={{ maxWidth: 600 }}
       />
+      <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+        בדמו אין שרת, ולכן "שמור קבצים" ייכשל, והקובץ הראשון יסומן באדום. כך אפשר לראות את מצב השגיאה.
+      </Typography>
+
+      <SectionTitle>רספונסיביות</SectionTitle>
+      <Typography variant="body2" sx={{ mb: 1 }}>הרכיב ממלא את הרוחב שמוקצה לו. גררו את הפינה של המסגרת והוסיפו קובץ עם שם ארוך כדי לראות את זה.</Typography>
+      <Box sx={{ resize: 'horizontal', overflow: 'auto', width: 584, maxWidth: '100%', minWidth: 200, p: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <IpsFileUpload sviva="dev" system="demo-site" maxFileSizeMB={5} accept={['.pdf', 'image/jpeg', 'image/png']} />
+      </Box>
 
       {lastResult && (
         <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary' }}>
@@ -1702,7 +1886,7 @@ function IpsTabsPanel() {
   const [centered, setCentered] = useState(false)
   const [renderPanels, setRenderPanels] = useState(true)
   const [keepMounted, setKeepMounted] = useState(false)
-  const [variant, setVariant] = useState<'standard' | 'scrollable' | 'fullWidth'>('standard')
+  const [variant, setVariant] = useState<'standard' | 'scrollable' | 'fullWidth'>('scrollable')
 
   const [tab1Disabled, setTab1Disabled] = useState(false)
   const [tab2Error, setTab2Error] = useState(false)
@@ -1716,6 +1900,15 @@ function IpsTabsPanel() {
       content: <Typography variant="body2" sx={{ p: 2 }}>Review panel content.</Typography> },
     { value: 'history',  label: 'History',
       content: <Typography variant="body2" sx={{ p: 2 }}>History panel content.</Typography> },
+  ]
+
+  const [figmaValue, setFigmaValue] = useState<string | number>('general')
+  const figmaTabs: IpsTabItem[] = [
+    { value: 'general', label: 'פרטים כלליים' },
+    { value: 'docs', label: 'מסמכים', badge: 2 },
+    { value: 'payments', label: 'תשלומים' },
+    { value: 'history', label: 'היסטוריה' },
+    { value: 'notes', label: 'הערות' },
   ]
 
   const [scrollValue, setScrollValue] = useState<string | number>('long')
@@ -1808,6 +2001,19 @@ function IpsTabsPanel() {
       <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
         Current value: <strong>{value}</strong>
       </Typography>
+
+      <SectionTitle>Figma — RTL, responsive (drag the corner)</SectionTitle>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        Hover makes a tab bold without moving its neighbours. The default variant (scrollable) keeps the bar inside a narrow container.
+      </Typography>
+      <Box dir="rtl" sx={{ resize: 'horizontal', overflow: 'hidden', width: 420, minWidth: 160, maxWidth: '100%', border: 1, borderColor: 'divider', borderRadius: 1 }}>
+        <IpsTabs
+          tabs={figmaTabs}
+          value={figmaValue}
+          onTabChange={(v) => setFigmaValue(v)}
+          idPrefix="figma-tabs"
+        />
+      </Box>
 
       <SectionTitle>Fill container height (scroll)</SectionTitle>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -2208,6 +2414,7 @@ const COMPONENTS: DemoEntry[] = [
   { label: 'FileUpload', group: 'קלט ופעולות', component: <FileUploadPanel /> },
 
   { label: 'CheckBox', group: 'בחירה', component: <CheckBoxPanel /> },
+  { label: 'RadioGroup', group: 'בחירה', component: <RadioGroupPanel /> },
   { label: 'Switch', group: 'בחירה', component: <SwitchPanel /> },
   { label: 'Select', group: 'בחירה', component: <SelectPanel /> },
   { label: 'Autocomplete', group: 'בחירה', component: <AutocompletePanel /> },

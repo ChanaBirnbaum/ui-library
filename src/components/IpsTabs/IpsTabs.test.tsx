@@ -269,6 +269,15 @@ describe('IpsTabs', () => {
 
   // ── variant ───────────────────────────────────────────────────────────────
 
+  it('is scrollable by default, and standard when centered', () => {
+    const { unmount } = wrap(<IpsTabs tabs={TABS} value="one" />)
+    expect(document.querySelector('.MuiTabs-scroller')).toHaveClass('MuiTabs-scrollableX')
+    unmount()
+    wrap(<IpsTabs tabs={TABS} value="one" centered />)
+    expect(document.querySelector('.MuiTabs-scroller')).toHaveClass('MuiTabs-fixed')
+    expect(document.querySelector('.MuiTabs-list')).toHaveClass('MuiTabs-centered')
+  })
+
   it('does not crash with variant="scrollable"', () => {
     wrap(<IpsTabs tabs={TABS} value="one" variant="scrollable" />)
     expect(document.querySelector('.ips-tabs')).toBeInTheDocument()
@@ -284,5 +293,19 @@ describe('IpsTabs', () => {
   it('accepts sx prop without crashing', () => {
     wrap(<IpsTabs tabs={TABS} value="one" sx={{ mt: 2 }} />)
     expect(document.querySelector('.ips-tabs')).toBeInTheDocument()
+  })
+  // ── Figma: bold width reserved ─────────────────────────────────────────────
+
+  it('wraps a text label with its bold copy in data-label, so hover does not shift the tabs', () => {
+    wrap(<IpsTabs tabs={[{ value: 'a', label: 'שם טאב', badge: 2 }]} value="a" />)
+    const text = screen.getByText('שם טאב')
+    expect(text).toHaveClass('ips-tab-text')
+    expect(text).toHaveAttribute('data-label', 'שם טאב')
+    expect(screen.getByRole('tab', { name: /שם טאב/ })).toBeInTheDocument()
+  })
+
+  it('leaves a node label as is', () => {
+    wrap(<IpsTabs tabs={[{ value: 'a', label: <b>Node</b> }]} value="a" />)
+    expect(document.querySelector('.ips-tab-text')).not.toBeInTheDocument()
   })
 })

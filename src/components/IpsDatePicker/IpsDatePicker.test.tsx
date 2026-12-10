@@ -188,6 +188,27 @@ describe('IpsDatePicker', () => {
     expect(screen.getByLabelText('חודש הבא')).toBeInTheDocument()
     expect(screen.getByLabelText('חודש קודם')).toBeInTheDocument()
     expect(screen.queryByLabelText('Next month')).not.toBeInTheDocument()
+  })
+
+  // ── Figma field ────────────────────────────────────────────────────────────
+
+  it('marks the field empty (gray placeholder) only while it has no date', () => {
+    const { rerender } = wrap(<IpsDatePicker label="תאריך" value={null} onChange={jest.fn()} />)
+    expect(document.querySelector('.ips-picker-field--empty')).toBeInTheDocument()
+    rerender(
+      <ThemeProvider theme={theme}>
+        <IpsDatePicker label="תאריך" value={new Date(2026, 0, 1)} onChange={jest.fn()} />
+      </ThemeProvider>
+    )
+    expect(document.querySelector('.ips-picker-field--empty')).not.toBeInTheDocument()
+  })
+
+  it('shows the error help text with its alert icon', () => {
+    wrap(<IpsDatePicker label="תאריך" value={null} onChange={jest.fn()} error helperText="נא להזין תאריך" />)
+    const help = screen.getByText('נא להזין תאריך')
+    expect(help.closest('.MuiFormHelperText-root')?.querySelector('svg')).toBeInTheDocument()
+  })
+
   // ── locale ─────────────────────────────────────────────────────────────────
 
   it('shows the calendar in the given date-fns locale', () => {

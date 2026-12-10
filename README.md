@@ -292,7 +292,22 @@ import { IpsTextArea } from '@ips/ui-library'
 
 ### IpsSelect
 
-רשימה נפתחת. תומכת בבחירה בודדת ומרובה.
+רשימה נפתחת. תומכת בבחירה בודדת ומרובה. אי אפשר להקליד בה כדי לסנן. לרשימה עם סינון יש את `IpsAutocomplete`.
+
+**עיצוב (Figma "Filterable Dropdown"):**
+- **השדה:** כמו שדה הטקסט, עם תווית 14px מעל השדה. `required` מוסיף לתווית כוכבית אדומה.
+- **חץ:** חץ 24px בסוף השדה, שמתהפך למעלה כשהרשימה פתוחה.
+- **placeholder:** אפור.
+- **מסגרות:** אפורה במצב רגיל, כחולה כהה ב-hover, וכחולה בעובי 2px בפוקוס. בשגיאה המסגרת אדומה ומתחת לשדה יש טקסט עם אייקון אזהרה. במצב מושבת הרקע אפור.
+- **שלושה גדלים (`size`):**
+  - `default` (288px) ו-`small` (140px): לטפסים, בגובה 48px.
+  - `toolbar`: לסינון בשורת הכלים של מסך פנימי, ליד החיפוש. גובה 40px, רוחב 240px, טקסט 14px, והתווית בתוך השדה לפני הערך, למשל `label="סוג:"`.
+
+**רספונסיביות:** כל גודל ברוחב שלו מהפיגמה, אבל השדה לעולם לא רחב מהמיכל ומתכווץ איתו. ערך ארוך מתקצר. עם `fullWidth` השדה ממלא את המיכל. הרשימה שנפתחת ברוחב השדה, ולא רחבה מהמסך.
+
+```tsx
+<IpsSelect size="toolbar" label="סוג:" placeholder="בחירה" options={types} value={type} onChange={setType} />
+```
 
 ```tsx
 import { IpsSelect } from '@ips/ui-library'
@@ -323,6 +338,11 @@ const options = [
 | `readOnly` | `boolean` | `false` | לקריאה בלבד |
 | `disabled` | `boolean` | `false` | מנטרל |
 | `error` | `boolean` | — | מצב שגיאה |
+| `helperText` | `string` | — | טקסט מתחת לשדה. עם `error`: אדום ועם אייקון אזהרה |
+| `placeholder` | `string` | — | טקסט אפור כשאין ערך |
+| `required` | `boolean` | `false` | כוכבית אדומה ליד התווית |
+| `size` | `'default' \| 'small' \| 'toolbar'` | `'default'` | גודל השדה, לפי הפיגמה (ראו למעלה) |
+| `fullWidth` | `boolean` | `false` | ממלא את רוחב המיכל במקום הרוחב של הגודל |
 
 **קבוצות (`group`)** — שדה אופציונלי בכל אפשרות, משותף לכל פקדי הבחירה (`IpsSelect`, `IpsSelectMobile`, `IpsMultiSelectMobile`). אפשרויות עם אותה קבוצה מוצגות יחד תחת כותרת — בתפריט כ-`ListSubheader` (לא ניתנת לבחירה), בפקד נייטיבי כ-`<optgroup>`. הקבוצות מופיעות לפי סדר ההופעה הראשון, ואפשרויות בלי קבוצה מופיעות קודם.
 
@@ -646,7 +666,9 @@ import { IpsRadioGroup } from '@ips/ui-library'
 | `name` | `string` | — | שם קבוצת הרדיו |
 | `disabled` | `boolean` | `false` | מנטרל את כל האפשרויות |
 
-**כרטיסים:** מתאים לבחירה של רשומה אחת מתוך כמה, כשכל אפשרות מציגה כמה שורות מידע. ב-`description` אפשר להעביר כל תוכן; הוא מוקרא אחרי שם הרדיו (`aria-describedby`).
+**עיצוב (Figma "Radio Button"):** רדיו 24px עם תווית 16px בצבע הטקסט הראשי, במרחק 4px. בשורה יש 24px בין אפשרות לאפשרות.
+
+**כרטיסים:** מתאים לבחירה של רשומה אחת מתוך כמה, כשכל אפשרות מציגה כמה שורות מידע. לכל כרטיס מסגרת כחולה, ורדיו בפינה העליונה. מתחתיו כותרת מודגשת בכחול ותיאור, שניהם ממורכזים. הכרטיס הנבחר מקבל רקע תכלת. ב-`description` אפשר להעביר כל תוכן; הוא מוקרא אחרי שם הרדיו (`aria-describedby`).
 
 ```tsx
 <IpsRadioGroup
@@ -661,6 +683,8 @@ import { IpsRadioGroup } from '@ips/ui-library'
   onChange={(id) => selectRestriction(Number(id))}
 />
 ```
+
+**רספונסיביות:** בלי תיאורים, האפשרויות עומדות בשורה אחת שעוברת לשורה הבאה לפי הרוחב. הכרטיסים מסודרים ב-grid: כמה בשורה כשיש מקום (כל כרטיס ברוחב 240px לפחות), ואחד בשורה כשאין. כרטיס לא חורג מהמיכל, וטקסט ארוך יורד שורה.
 
 ---
 
@@ -702,6 +726,16 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 
 שדה חיפוש עם השלמה אוטומטית. גנרי — תומך בכל סוג נתון.
 
+**עיצוב (Figma "Filterable Dropdown"):** אותו שדה כמו `IpsSelect`, אבל אפשר להקליד בו כדי לסנן את הרשימה:
+- **תווית:** 14px מעל השדה.
+- **אייקונים:** חץ 24px בסוף השדה, שמתהפך כשהרשימה פתוחה. כפתור הניקוי, כשהוא מופיע, נמצא לידו.
+- **מצבים:** אותם מצבי מסגרת ושגיאה כמו בשדה הטקסט.
+- **גדלים (`size`):** אותם שלושה כמו ב-`IpsSelect`: `default` (288px), `small` (140px) ו-`toolbar` (240×40, התווית בתוך השדה).
+
+**רספונסיביות:** השדה לעולם לא רחב מהמיכל, ועם `fullWidth` ממלא אותו. הרשימה שנפתחת ברוחב השדה, ונפתחת למעלה כשאין מקום מתחת.
+
+> `size` מחליף את ה-size של MUI (`small` / `medium` במובן של צפוף). `size="small"` שהיה צפוף הוא עכשיו השדה ברוחב 140px.
+
 ```tsx
 import { IpsAutocomplete } from '@ips/ui-library'
 
@@ -725,6 +759,8 @@ const options = [{ label: 'תל אביב', value: 'tlv' }, { label: 'ירושל�
 | `options` | `T[]` | חובה | רשימת הערכים (generic) |
 | `multiple` | `boolean` | `false` | בחירה מרובה |
 | `showCheckboxes` | `boolean` | — | הצג checkboxes בבחירה מרובה |
+| `size` | `'default' | 'small' | 'toolbar'` | `'default'` | גודל השדה לפי הפיגמה (ראו למעלה) |
+| `fullWidth` | `boolean` | `false` | ממלא את רוחב המיכל |
 | `loading` | `boolean` | `false` | מצב טעינה |
 | `disabled` | `boolean` | `false` | מנטרל |
 
@@ -785,7 +821,7 @@ import { IpsPillSelect } from '@ips/ui-library'
 
 ### IpsCheckBox
 
-תיבת סימון עם תווית.
+תיבת סימון, עם תווית או בלי, או ככרטיס בחירה. מבוססת על MUI `Checkbox`, וכל ה-props שלו עוברים אליה.
 
 ```tsx
 import { IpsCheckBox } from '@ips/ui-library'
@@ -794,16 +830,36 @@ import { IpsCheckBox } from '@ips/ui-library'
   label="אני מסכים לתנאים"
   checked={agreed}
   onChange={(e) => setAgreed(e.target.checked)}
-  indeterminate={false}
-  color="primary"
 />
 ```
+
+| Prop | סוג | ברירת מחדל | תיאור |
+|------|-----|-----------|-------|
+| `label` | `ReactNode` | — | תווית לצד התיבה. ב-`card`: הכותרת |
+| `labelPlacement` | `'end' | 'start' | 'top' | 'bottom'` | `'end'` | מיקום התווית ביחס לתיבה |
+| `variant` | `'default' | 'card'` | `'default'` | `card`: כרטיס עם מסגרת, כותרת ותיאור. לחיצה בכל מקום בכרטיס מסמנת |
+| `description` | `ReactNode` | — | טקסט מתחת לכותרת. רק ב-`card` |
+| `checked` / `defaultChecked` | `boolean` | — | מצב מסומן, מבוקר או לא |
+| `indeterminate` | `boolean` | `false` | מצב חלקי |
+| `disabled` | `boolean` | `false` | מנטרל |
+| `sx` | `SxProps` | — | ב-`card` חל על הכרטיס עצמו. אחרת על התיבה |
+
+**כרטיס:** מתאים לבחירה מרובה כשלכל אפשרות יש הסבר. לבחירה של אפשרות אחת בלבד יש את `IpsRadioGroup` עם `variant="cards"`.
+
+```tsx
+<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 2 }}>
+  <IpsCheckBox variant="card" label="תיאור הבחירה" description="טקסט אשר מפרט בעד שתי שורות על הבחירה" />
+  <IpsCheckBox variant="card" label="תיאור נוסף" description="עוד הסבר" />
+</Box>
+```
+
+**רספונסיביות:** הכרטיס ממלא את הרוחב שהמיכל נותן לו (בפיגמה הוא 288px). את הרוחב קובעים בפריסה שמסביב, כמו ב-grid למעלה, או ב-`sx`. תווית ארוכה נשברת לשורות ולא חורגת מהמיכל, והתיבה נשארת בגודל 24px.
 
 ---
 
 ### IpsSwitch
 
-מתג הפעלה/כיבוי.
+מתג הפעלה/כיבוי. מבוסס על MUI `Switch`, וכל ה-props שלו עוברים אליו. התווית אפורה כשהמתג כבוי וכחולה כהה כשהוא דולק.
 
 ```tsx
 import { IpsSwitch } from '@ips/ui-library'
@@ -812,9 +868,23 @@ import { IpsSwitch } from '@ips/ui-library'
   label="מצב פעיל"
   checked={active}
   onChange={(e) => setActive(e.target.checked)}
-  color="primary"
 />
 ```
+
+| Prop | סוג | ברירת מחדל | תיאור |
+|------|-----|-----------|-------|
+| `label` | `ReactNode` | — | תווית לצד המתג |
+| `labelPlacement` | `'end' | 'start' | 'top' | 'bottom'` | `'end'` | מיקום התווית. בפיגמה התווית מימין למתג, כלומר `'start'` בממשק מימין לשמאל |
+| `checked` / `defaultChecked` | `boolean` | — | מצב דולק, מבוקר או לא |
+| `disabled` | `boolean` | `false` | מנטרל |
+
+כמו בפיגמה, תווית "כן" / "לא" שמתחלפת לפי המצב:
+
+```tsx
+<IpsSwitch checked={on} onChange={(e) => setOn(e.target.checked)} label={on ? 'כן' : 'לא'} labelPlacement="start" />
+```
+
+**רספונסיביות:** תווית ארוכה נשברת לשורות ולא חורגת מהמיכל, והמתג נשאר בגודל 48×24.
 
 ---
 
@@ -880,7 +950,9 @@ import DeleteIcon from '@mui/icons-material/Delete'
 
 ### IpsDatePicker
 
-בחירת תאריך.
+בחירת תאריך: שדה עם לוח שנה נפתח. מבוסס על MUI X `DatePicker`.
+
+**עיצוב (Figma "Date Picker Input"):** כמו שדה הטקסט: גובה 48px, פינות 8px, תווית 14px מעל השדה, ואייקון לוח שנה 24px בצד. כשהשדה ריק מופיע בו `DD/MM/YYYY` באפור. המסגרת אפורה במצב רגיל, כחולה כהה ב-hover, וכחולה בעובי 2px בפוקוס. בשגיאה המסגרת אדומה, ומתחת לשדה מופיע טקסט אדום עם אייקון אזהרה. במצב מושבת הרקע אפור. לשדה חובה מעבירים `slotProps={{ textField: { required: true } }}`, ואז מופיעה כוכבית אדומה ליד התווית.
 
 ```tsx
 import { IpsDatePicker } from '@ips/ui-library'
@@ -907,12 +979,18 @@ import { IpsDatePicker } from '@ips/ui-library'
 | `minDate` / `maxDate` | `Date` | — | טווח תאריכים מותר |
 | `readOnly` | `boolean` | `false` | לקריאה בלבד |
 | `rtl` | `boolean` | `false` | כיוון RTL |
+| `label` | `string` | — | תווית מעל השדה |
+| `error` | `boolean` | `false` | מצב שגיאה: מסגרת אדומה |
+| `helperText` | `string` | — | טקסט מתחת לשדה. עם `error` הוא אדום ועם אייקון אזהרה |
+| `disabled` | `boolean` | `false` | מנטרל |
+
+**רספונסיביות:** השדה ברוחב 288px כמו בפיגמה, אבל לעולם לא רחב מהמיכל שלו, ומתכווץ איתו. כדי שימלא את כל הרוחב מעבירים `slotProps={{ textField: { fullWidth: true } }}`.
 
 ---
 
 ### IpsDateTimePicker
 
-בחירת תאריך ושעה.
+בחירת תאריך ושעה. השדה זהה לשדה של `IpsDatePicker` (Figma "Date Picker Input"): תווית מעל השדה, אייקון לוח שנה, placeholder אפור, ואותם מצבי מסגרת ושגיאה. גם הרספונסיביות זהה: ברוחב 288px אבל לא רחב מהמיכל, ועם `slotProps={{ textField: { fullWidth: true } }}` ממלא אותו.
 
 ```tsx
 import { IpsDateTimePicker } from '@ips/ui-library'
@@ -930,7 +1008,7 @@ import { IpsDateTimePicker } from '@ips/ui-library'
 
 ### IpsTimePicker
 
-בחירת שעה בלבד.
+בחירת שעה בלבד. השדה זהה לשדה של `IpsDatePicker` (Figma "Date Picker Input"), עם אייקון שעון במקום לוח שנה: תווית מעל השדה, placeholder אפור, ואותם מצבי מסגרת ושגיאה. גם הרספונסיביות זהה: ברוחב 288px אבל לא רחב מהמיכל, ועם `slotProps={{ textField: { fullWidth: true } }}` ממלא אותו.
 
 ```tsx
 import { IpsTimePicker } from '@ips/ui-library'
@@ -1172,6 +1250,19 @@ const columns: ColumnDef<Employee>[] = [
 
 קומפוננט העלאת קבצים עם drag & drop, מצלמה, צילום מסך וסריקת מסמכים.
 
+**עיצוב (Figma "Files Upload"):**
+- **אזור ההעלאה:** מסגרת מקווקוות עם ענן, הכיתוב "לחץ כאן כדי להעלות קבצים" ושורת הסבר אפורה. לחיצה בכל מקום באזור, או Enter / רווח במקלדת, פותחת בחירת קבצים. גם גרירת קבצים לאזור עובדת. ב-hover או בזמן גרירה המסגרת מתעבה והכיתוב מודגש. הכפתורים "מצלמה", "צילום מסך" ו"סריקה" מופיעים מתחת לכיתוב רק כשהם מופעלים. הם כפתורי Link: טקסט ואייקון בלי מסגרת, שעוברים שורה כשאין מקום. בצילום מסך, אחרי בחירת האזור התמונה שצולמה נשארת במקומה, ולידה שני אייקונים: ✓ "שמור" ו-✕ "בטל". היא נכנסת לרשימה רק אחרי "שמור". גרירה של אזור חדש מחליפה את הצילום. Enter שומר ו-Esc מבטל.
+- **שורת הסבר:** נבנית לבד מ-`accept` ומ-`maxFileSizeMB`, למשל "PDF, JPEG או PNG, עד 5MB". אפשר להחליף אותה ב-`hint`, או להסתיר אותה עם `hint={null}`.
+- **רשימת הקבצים:** לכל קובץ שורה עם סטטוס בתחילתה:
+  - **וי ירוק:** הקובץ נוסף ומוכן לשמירה.
+  - **spinner:** הקובץ נשלח עכשיו, בזמן "שמור קבצים".
+  - **אדום:** הקובץ גדול מדי, או שההעלאה שלו נכשלה.
+
+  בסוף השורה יש כפתורי תצוגה מקדימה ומחיקה. מוצגים גם סוג הקובץ, הגודל והודעת השגיאה.
+- **שמירה:** אחרי שכל הקבצים נשמרו, הרשימה מתרוקנת ו-`onSaveSuccess` נקרא. הודעת ההצלחה היא באחריות מי שמשתמש ברכיב. אם העלאה נכשלה, הקובץ שנכשל נצבע אדום והרשימה נשארת, כך שאפשר לנסות שוב.
+
+**רספונסיביות:** הרכיב ממלא את רוחב המיכל (בפיגמה 584px), ושם קובץ ארוך מתקצר עם "…". את הרוחב קובעים במיכל או ב-`sx`.
+
 ```tsx
 import { IpsFileUpload } from '@ips/ui-library'
 
@@ -1207,10 +1298,11 @@ import { IpsFileUpload } from '@ips/ui-library'
 | `onBeforeSave` | `() => Promise<boolean>` | — | ולידציה אסינכרונית; `false` חוסם את השמירה |
 | `onSaveSuccess` | `(results: UploadResult[]) => void` | — | callback לאחר העלאה מוצלחת |
 | `onSaveError` | `(error: unknown) => void` | — | callback כשהעלאה נכשלת |
-| `separatorLabel` | `string` | — | שורה קצרה בין "גרור קבצים לכאן" לכפתורים שבאזור הגרירה, למשל `"או"`. בלי – לא מוצגת |
+| `hint` | `ReactNode \| null` | נבנית מ-`accept` ו-`maxFileSizeMB` | שורת ההסבר האפורה מתחת ל"לחץ כאן כדי להעלות קבצים". `null` מסתיר אותה |
+| `separatorLabel` | `string` | — | שורה קצרה בין הכיתוב לכפתורי מצלמה / צילום מסך / סריקה, למשל `"או"`. בלי – לא מוצגת |
 | `actionsOrder` | `'save-first' \| 'clear-first'` | `'save-first'` | סדר הכפתורים שמתחת לאזור הגרירה – סדר ה-DOM, ולכן גם סדר המקלדת. `clear-first`: "נקה הכל" ואחריו "שמור קבצים" |
 
-**התאמת המראה במקום השימוש:** לחלקים הפנימיים יש class יציבים – `ips-drop-zone-hint` (טקסט הגרירה), `ips-drop-zone-separator`, `ips-drop-zone-buttons` (הכפתורים באזור הגרירה), `ips-file-upload-actions` (שורת הכפתורים שמתחת) – כדי שצרכן יוכל להתאים פריסה דרך `sx` בלי להסתמך על מבנה ה-DOM.
+**התאמת המראה במקום השימוש:** לחלקים הפנימיים יש class יציבים – `ips-drop-zone-hint` (הכיתוב "לחץ כאן כדי להעלות קבצים"), `ips-drop-zone-subhint` (שורת ההסבר), `ips-file-list`, `ips-file-item` (עם `--ready` / `--uploading` / `--error`), `ips-drop-zone-separator`, `ips-drop-zone-buttons` (הכפתורים באזור הגרירה), `ips-file-upload-actions` (שורת הכפתורים שמתחת) – כדי שצרכן יוכל להתאים פריסה דרך `sx` בלי להסתמך על מבנה ה-DOM.
 
 ---
 
@@ -1344,10 +1436,14 @@ const tabs: IpsTabItem[] = [
 | `value` | `string \| number` | הטאב הפעיל — controlled, באחריות הצרכן (חובה) |
 | `onTabChange` | `(value, tab) => void` | מדווח על כוונת שינוי — הצרכן מחליט אם לעדכן `value` |
 | `orientation` | `'horizontal' \| 'vertical'` | כיוון הבר |
-| `variant` | `'standard' \| 'scrollable' \| 'fullWidth'` | וריאנט של MUI Tabs |
+| `variant` | `'standard' \| 'scrollable' \| 'fullWidth'` | וריאנט של MUI Tabs. ברירת מחדל: `'scrollable'` (או `'standard'` עם `centered`) |
 | `centered` | `boolean` | מרכז את הטאבים (standard + horizontal בלבד) |
 | `renderPanels` | `boolean` | רינדור אלמנטי `role="tabpanel"` מובנים מתוך `tab.content` |
 | `keepMounted` | `boolean` | משאיר את כל ה-panels מורכבים, מסתיר את הלא-פעילים |
+
+**עיצוב (Figma "Tabs"):** גובה 44px, ריפוד 8/16, טקסט 16px בצבע `#00033D`. ב-hover ובטאב הנבחר הטקסט בולד (600), ולטאב הנבחר יש אינדיקטור 3px בצבע `#006AFF`. הערכים מגיעים מטוקני `tabs.*` דרך ה-theme. רוחב הבולד שמור מראש, כך שה-hover לא מזיז את הטאבים השכנים. זה עובד כש-`label` הוא טקסט; עם `renderTabLabel` או label שהוא node, הרוחב באחריות הצרכן.
+
+**רספונסיביות:** ברירת המחדל היא `variant="scrollable"`: במכל צר הבר נגלל עם חיצים ולא חורג מהמכל. `fullWidth` מחלק את הרוחב בין הטאבים. עם `centered` ובלי `variant`, ברירת המחדל היא `standard`, כי MUI ממרכז רק אותו. עם `standard` הטאבים עלולים לחרוג מהמכל.
 
 ---
 

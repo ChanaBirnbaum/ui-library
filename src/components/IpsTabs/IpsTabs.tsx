@@ -7,13 +7,27 @@ import type { IpsTabsProps, IpsTabItem, IpsTabRenderContext } from './IpsTabs.ty
 
 // ── Badge label helper ─────────────────────────────────────────────────────────
 
+/**
+ * A text label is wrapped so the theme can reserve the width of its bold (hover / selected) form
+ * (see MuiTab in theme/components/navigation.ts): otherwise the tab widens on hover and pushes
+ * its neighbours.
+ */
+function LabelText({ label }: { label: React.ReactNode }) {
+  if (typeof label !== 'string' && typeof label !== 'number') return <>{label}</>
+  return (
+    <span className="ips-tab-text" data-label={label}>
+      {label}
+    </span>
+  )
+}
+
 function ComposedLabel({ tab }: { tab: IpsTabItem }) {
   if (tab.badge === undefined) {
-    return <>{tab.label}</>
+    return <LabelText label={tab.label} />
   }
   return (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-      <span>{tab.label}</span>
+      <LabelText label={tab.label} />
       <Box
         component="span"
         sx={{
@@ -45,7 +59,7 @@ export const IpsTabs = forwardRef<HTMLDivElement, IpsTabsProps>(function IpsTabs
     value,
     onTabChange,
     orientation = 'horizontal',
-    variant = 'standard',
+    variant: variantProp,
     scrollButtons = 'auto',
     centered = false,
     renderPanels = false,
@@ -56,6 +70,9 @@ export const IpsTabs = forwardRef<HTMLDivElement, IpsTabsProps>(function IpsTabs
     sx,
     ...rest
   } = props
+
+  // Responsive by default: scroll in a narrow container. MUI centers only the standard variant.
+  const variant = variantProp ?? (centered ? 'standard' : 'scrollable')
 
   const rootClass = ['ips-tabs', className].filter(Boolean).join(' ')
 
@@ -76,10 +93,9 @@ export const IpsTabs = forwardRef<HTMLDivElement, IpsTabsProps>(function IpsTabs
       scrollButtons={scrollButtons as any}
       centered={centered}
       className={rootClass}
-      sx={{
-        '& .MuiTabs-indicator': { backgroundColor: 'primary.main' },
-        ...((sx as object | undefined) ?? {}),
-      }}
+      // Figma "Tabs" (node 0:12609): the look (44px, 16px text, bold when hovered or selected,
+      // 3px #006AFF indicator) comes from the theme's tabs tokens.
+      sx={sx}
       {...rest}
     >
       {tabs.map((tab, index) => {

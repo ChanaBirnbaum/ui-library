@@ -7,6 +7,9 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { he } from 'date-fns/locale'
 import { heLocaleText } from '../../utils/pickerLocale'
 import type { IpsDateTimePickerProps } from './IpsDateTimePicker.types'
+import { PickerCalendarIcon, usePickerField } from '../internal/pickerField'
+
+// The field follows Figma "Date Picker Input" (as IpsDatePicker); its styles live in ../internal/pickerField.
 
 export const IpsDateTimePicker = forwardRef<HTMLDivElement, IpsDateTimePickerProps>(
   (
@@ -20,43 +23,26 @@ export const IpsDateTimePicker = forwardRef<HTMLDivElement, IpsDateTimePickerPro
       className,
       readOnly,
       onChange,
+      label,
       ...props
     },
     ref
   ) => {
     const rootClassName = ['ips-date-time-picker', className].filter(Boolean).join(' ')
-
-    // Merge error/helperText/readOnly into slotProps.textField
-    const mergedSlotProps = {
-      ...slotProps,
-      textField: {
-        ...(slotProps as any)?.textField,
-        ...(error !== undefined ? { error } : {}),
-        ...(helperText !== undefined ? { helperText } : {}),
-        ...(readOnly ? { readOnly: true } : {}),
-      },
-    }
-
-    // @date-io/moment augments global PickerValue to Moment; wrap onChange to keep
-    // our public API as (Date | null) => void regardless of the active adapter type.
-    const handleChange = onChange
-      ? (value: unknown) => onChange(value as Date | null)
-      : undefined
+    // @date-io/moment augments global PickerValue to Moment; the hook keeps our public API (Date | null) => void
+    const field = usePickerField<Date>({ props, slotProps: slotProps as any, label, error, helperText, readOnly, onChange })
 
     return (
-      <Box
-        ref={ref}
-        className={rootClassName}
-        dir={rtl ? 'rtl' : undefined}
-        sx={sx}
-      >
+      <Box ref={ref} className={rootClassName} dir={rtl ? 'rtl' : undefined} sx={sx}>
+        {field.labelElement}
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={he} localeText={heLocaleText}>
           <DateTimePicker
             format={format}
             {...(props as any)}
             readOnly={readOnly}
-            onChange={handleChange as any}
-            slotProps={mergedSlotProps}
+            onChange={field.handleChange as any}
+            slots={{ openPickerIcon: PickerCalendarIcon, ...(props as any).slots }}
+            slotProps={field.slotProps as any}
           />
         </LocalizationProvider>
       </Box>

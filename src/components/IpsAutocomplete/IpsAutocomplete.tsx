@@ -8,6 +8,7 @@ import React, {
 import Autocomplete from '@mui/material/Autocomplete';
 import Checkbox from '@mui/material/Checkbox';
 import Chip from '@mui/material/Chip';
+import InputAdornment from '@mui/material/InputAdornment';
 import { useTheme } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { IpsTextField } from '../IpsTextField';
@@ -16,7 +17,69 @@ import { listDensity } from '../../utils/listDensity';
 import { thinScrollbarSx } from '../../utils/scrollbarSx';
 import { joinedFieldSx, popupSurfaceSx } from '../../utils/popupSurface';
 import { ChipOverflowToggle } from '../internal/ChipOverflowToggle';
+import { ChevronDownIcon, SELECT_FIELD_SIZES, SELECT_ICON_GAP_PX, type SelectFieldSize } from '../internal/selectField';
 import type { IpsAutocompleteProps } from './IpsAutocomplete.types';
+
+/**
+ * Figma Design System › "Filterable Dropdown" (node 0:12274): the field is IpsTextField's (label above,
+ * borders, error icon), sized per `size`, with the 24px outline chevron at the end, 8px from the text
+ * (the clear button, when shown, sits before it). Toolbar: 40px, 14px text and the label inside the field.
+ */
+const sizeSx = (size: SelectFieldSize, fullWidth: boolean): SxProps<Theme> => (theme) => {
+  const s = SELECT_FIELD_SIZES[size];
+  const endRoom = (icons: number) => s.padX + icons * s.icon + (icons - 1) * 4 + SELECT_ICON_GAP_PX;
+  const gray1 = theme.custom?.tokens?.palette.neutral['gray-1'] ?? theme.palette.text.secondary;
+  return {
+    maxWidth: '100%',
+    minWidth: 0,
+    '& .MuiFormControl-root': { width: fullWidth ? '100%' : s.width, maxWidth: '100%', minWidth: 0 },
+    '& .MuiOutlinedInput-root': {
+      minHeight: s.height,
+      boxSizing: 'border-box',
+      fontSize: s.fontSize,
+      paddingLeft: `${s.padX}px`,
+      '& .MuiAutocomplete-input': {
+        paddingLeft: 0,
+        paddingRight: 0,
+        ...(size === 'toolbar' && { paddingTop: 0, paddingBottom: 0, lineHeight: 1.25, height: 'auto' }),
+      },
+    },
+    // Room at the end for the chevron (and the clear button beside it)
+    '&.MuiAutocomplete-hasPopupIcon .MuiOutlinedInput-root, &.MuiAutocomplete-hasClearIcon .MuiOutlinedInput-root': {
+      paddingRight: `${endRoom(1)}px`,
+    },
+    '&.MuiAutocomplete-hasPopupIcon.MuiAutocomplete-hasClearIcon .MuiOutlinedInput-root': {
+      paddingRight: `${endRoom(2)}px`,
+    },
+    '& .MuiAutocomplete-endAdornment': {
+      right: s.padX,
+      // MUI centres it with top 50% + translate(0, -50%); keep that (an offset here would stack on the translate)
+      top: '50%',
+      transform: 'translate(0, -50%)',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '4px',
+    },
+    '& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator': {
+      padding: 0,
+      margin: 0,
+      width: s.icon,
+      height: s.icon,
+      color: theme.palette.text.primary,
+      '& svg': { width: s.icon, height: s.icon },
+    },
+    '& .MuiAutocomplete-clearIndicator svg': { width: s.icon - 4, height: s.icon - 4 },
+    '& .Mui-disabled .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-popupIndicator.Mui-disabled': { color: gray1 },
+    '& .ips-autocomplete-inline-label': {
+      margin: 0,
+      marginRight: `${SELECT_ICON_GAP_PX}px`,
+      height: 'auto',
+      maxHeight: 'none',
+      color: gray1,
+      '& .MuiTypography-root': { fontSize: s.fontSize, color: gray1, lineHeight: 1.25 },
+    },
+  };
+};
 
 // Tags beyond this count collapse behind the expand toggle, as in IpsChipSelect.
 const DEFAULT_MAX_VISIBLE_CHIPS = 3;
@@ -124,8 +187,12 @@ export const IpsAutocomplete = forwardRef<
     // IpsTextField next to it. Defaulted here so the value passed down is
     // always explicit, and `fullWidth` stays the caller's decision either way.
     fullWidth = false,
+    size = 'default',
+    popupIcon = <ChevronDownIcon />,
     ...rest
   } = props;
+  const isToolbar = size === 'toolbar';
+  const inlineLabelId = `ips-autocomplete-label-${React.useId().replace(/:/g, '')}`;
 
   const theme = useTheme();
   const isRtl = theme.direction === 'rtl';
@@ -313,10 +380,30 @@ export const IpsAutocomplete = forwardRef<
     if (renderInput) {
       return renderInput(params);
     }
-    return <IpsTextField {...params} label={label} />;
+    // Toolbar: the label sits inside the field, before the value (and any chips), and names the input
+    if (isToolbar && label != null) {
+      return (
+        <IpsTextField
+          {...params}
+          InputProps={{
+            ...params.InputProps,
+            startAdornment: (
+              <>
+                <InputAdornment position="start" id={inlineLabelId} className="ips-autocomplete-inline-label">
+                  {label}
+                </InputAdornment>
+                {params.InputProps?.startAdornment}
+              </>
+            ),
+          }}
+          inputProps={{ ...params.inputProps, 'aria-labelledby': inlineLabelId }}
+        />
+      );
+    }
+    return <IpsTextField {...params} label={isToolbar ? undefined : label} />;
   };
 
-  const rootClass = ['ips-autocomplete', className]
+  const rootClass = ['ips-autocomplete', `ips-autocomplete--${size}`, className]
     .filter(Boolean)
     .join(' ');
 
@@ -403,8 +490,10 @@ export const IpsAutocomplete = forwardRef<
       onClose={handleClose}
       className={rootClass}
       slotProps={mergedSlotProps as any}
+      popupIcon={popupIcon}
       sx={
         [
+          sizeSx(size, fullWidth),
           ...(isOpen ? [openFieldSx] : []),
           ...toSxArray(sx),
         ] as SxProps<Theme>

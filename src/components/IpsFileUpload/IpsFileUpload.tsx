@@ -23,6 +23,8 @@ export function IpsFileUpload(props: IpsFileUploadProps) {
     className,
     sx,
     separatorLabel,
+    hint,
+    maxFileSizeMB = 10,
     actionsOrder = 'save-first',
   } = props
 
@@ -68,7 +70,7 @@ export function IpsFileUpload(props: IpsFileUploadProps) {
   return (
     <Box
       className={`ips-file-upload${className ? ` ${className}` : ''}`}
-      sx={{ display: 'flex', flexDirection: 'column', gap: 2, ...sx }}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', minWidth: 0, ...sx }}
     >
       {/* ── Drop zone ── */}
       <IpsDropZone
@@ -81,15 +83,18 @@ export function IpsFileUpload(props: IpsFileUploadProps) {
         disabled={disabled}
         containerId={containerId}
         separatorLabel={separatorLabel}
+        hint={hint}
+        maxFileSizeMB={maxFileSizeMB}
       />
 
       {/* ── File list ── */}
       {files.length > 0 && (
-        <Stack spacing={0.75}>
-          {files.map(({ file, hasError, errorMessage }) => (
+        <Stack spacing={2} className="ips-file-list">
+          {files.map(({ file, status, hasError, errorMessage }) => (
             <IpsFileItem
               key={`${file.name}-${file.size}`}
               file={file}
+              status={status}
               hasError={hasError}
               errorMessage={errorMessage}
               onDelete={removeFile}
